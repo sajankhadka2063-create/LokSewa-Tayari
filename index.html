@@ -1,0 +1,1562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#5479ed">
+    <meta name="description" content="LokSewa Tayari - Personal study dashboard, syllabus tracker, study calendar and preparation tools by Sajan Khadka.">
+    <meta name="author" content="Sajan Khadka">
+    <meta name="robots" content="index, follow">
+
+    <title>LokSewa Tayari | Personal Study Dashboard</title>
+
+    <link rel="icon" href="assets/images/favicon.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <header class="navbar">
+
+        <div class="brand">
+            <div class="brand-logo">LT</div>
+
+            <div>
+                <h2>LokSewa <span>Tayari</span></h2>
+                <small>YOUR SUCCESS, YOUR JOURNEY</small>
+            </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Main Navigation">
+
+            <a href="#dashboard" class="nav-link active">
+                <i class="fas fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="features/calendar/calendar.html" class="nav-link">
+                <i class="far fa-calendar-alt"></i>
+                Calendar
+            </a>
+
+            <a href="features/syllabus/syllabus.html" class="nav-link">
+                <i class="fas fa-book-open"></i>
+                Exam Syllabus
+            </a>
+
+            <a href="https://typepro.pages.dev/" class="nav-link" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-keyboard"></i>
+                <span>My Typing Practice</span>
+            </a>
+
+        </nav>
+
+        <div class="nav-actions">
+
+            <button class="settings-btn" id="settingsBtn" type="button" aria-label="Open Settings">
+                <i class="fas fa-cog"></i>
+                Settings
+            </button>
+
+            <div class="more-wrapper">
+
+                <button class="more-btn"
+                        id="moreBtn"
+                        type="button"
+                        aria-label="More options"
+                        aria-expanded="false"
+                        aria-controls="dropdown">
+                    ⋯
+                </button>
+
+                <div class="dropdown" id="dropdown">
+
+                    <button type="button" id="myProfileBtn">
+                        <i class="fas fa-user"></i>
+                        My Profile
+                    </button>
+
+                    <button type="button" id="helpBtn">
+                        <i class="fas fa-circle-question"></i>
+                        Help &amp; Support
+                    </button>
+
+                    <button type="button" id="aboutBtn">
+                        <i class="fas fa-circle-info"></i>
+                        About
+                    </button>
+
+                    <div class="dropdown-divider"></div>
+
+                    <button type="button" id="resetDashboardBtn" class="reset-menu-btn">
+                        <i class="fas fa-rotate-left"></i>
+                        Reset Dashboard
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         MAIN DASHBOARD
+    ====================================================== -->
+
+    <main class="container" id="dashboard">
+
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-card animate-on-load">
+
+            <div class="welcome-content">
+
+                <span class="welcome-label">YOUR STUDY SPACE</span>
+
+                <h2 id="greeting">Good Morning!</h2>
+
+                <p>
+                    Stay consistent with your preparation.
+                    Every completed chapter brings you closer to your goal.
+                </p>
+
+                <div class="welcome-info">
+
+                    <div>
+                        <i class="far fa-calendar-alt"></i>
+                        <span id="currentDate"></span>
+                    </div>
+
+                    <div>
+                        <i class="far fa-clock"></i>
+                        <span id="currentTime"></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-section">
+
+                <label class="profile-avatar" for="profileInput">
+
+                    <img id="profilePreview"
+                         src="assets/images/sajankhadka.jpg"
+                         alt="Student Profile Picture"
+                         style="display:block;">
+
+                    <span id="profileInitial" style="display:none;">SK</span>
+
+                    <input type="file"
+                           id="profileInput"
+                           accept="image/*"
+                           hidden>
+
+                    <span class="camera-icon">+</span>
+
+                </label>
+
+                <div class="profile-details">
+
+                    <strong id="studentName">Sajan Khadka</strong>
+
+                    <span>Lok Sewa Aspirant</span>
+
+                    <span class="profile-badge">Active Student</span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             SUMMARY STATISTICS
+        ================================================== -->
+
+        <section class="quick-stats">
+
+            <div class="stat-card animate-card">
+
+                <div class="stat-icon purple">▤</div>
+
+                <div>
+                    <span>Completed Chapters</span>
+                    <h2 id="totalChapters">0/13</h2>
+                    <small>Across both syllabuses</small>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card animate-card">
+
+                <div class="stat-icon green">✓</div>
+
+                <div>
+                    <span>Completed Tasks</span>
+                    <h2 id="completedTasks">0</h2>
+                    <small>Weekly routine tasks</small>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card animate-card">
+
+                <div class="stat-icon orange">◷</div>
+
+                <div>
+                    <span>Today's Study</span>
+                    <h2 id="todayHours">0 hrs</h2>
+                    <small>Recorded study time</small>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card animate-card">
+
+                <div class="stat-icon blue">◎</div>
+
+                <div>
+                    <span>Weekly Study</span>
+                    <h2 id="weeklyHours">0 hrs</h2>
+                    <small>Total recorded hours</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             STUDY ANALYTICS
+        ================================================== -->
+
+        <section class="analytics-grid" id="reports">
+
+            <div class="panel performance-panel animate-section">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="eyebrow">ANALYTICS</span>
+                        <h2>Study Performance</h2>
+                        <p>Your recorded daily study hours.</p>
+                    </div>
+
+                    <select id="performancePeriod" aria-label="Performance chart period">
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+
+                </div>
+
+                <div class="chart-summary">
+                    <span>Study Hours</span>
+                    <strong id="graphTotal">0 hrs</strong>
+                </div>
+
+                <div class="graph-container">
+                    <canvas id="performanceChart" aria-label="Study performance chart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- SYLLABUS PROGRESS -->
+
+            <div class="syllabus-column" id="syllabus">
+
+                <div class="column-heading">
+
+                    <div>
+                        <span class="eyebrow">PREPARATION</span>
+                        <h2>Syllabus Progress</h2>
+                    </div>
+
+                    <span class="mini-badge">13 Chapters</span>
+
+                </div>
+
+
+                <!-- NRB ASSISTANT -->
+
+                <div class="syllabus-card animate-card">
+
+                    <div class="syllabus-heading">
+
+                        <div>
+                            <h3>NRB Assistant</h3>
+                            <p>Chapter completion</p>
+                        </div>
+
+                        <span class="chapter-count" id="nrbCount">0/7</span>
+
+                    </div>
+
+                    <div class="chart-content">
+
+                        <div class="donut-chart">
+
+                            <canvas id="nrbChart"></canvas>
+
+                            <div class="donut-center">
+                                <strong id="nrbPercent">0%</strong>
+                                <span>Completed</span>
+                            </div>
+
+                        </div>
+
+                        <div class="chapter-list" id="nrbChapterList"></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NAYAB SUBBA -->
+
+                <div class="syllabus-card animate-card">
+
+                    <div class="syllabus-heading">
+
+                        <div>
+                            <h3>Nayab Subba</h3>
+                            <p>Chapter completion</p>
+                        </div>
+
+                        <span class="chapter-count" id="nayabCount">0/6</span>
+
+                    </div>
+
+                    <div class="chart-content">
+
+                        <div class="donut-chart">
+
+                            <canvas id="nayabChart"></canvas>
+
+                            <div class="donut-center">
+                                <strong id="nayabPercent">0%</strong>
+                                <span>Completed</span>
+                            </div>
+
+                        </div>
+
+                        <div class="chapter-list" id="nayabChapterList"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             WEEKLY STUDY ROUTINE
+        ================================================== -->
+
+        <section class="panel routine-panel animate-section" id="routine">
+
+            <div class="panel-heading routine-heading">
+
+                <div>
+                    <span class="eyebrow">CONSISTENCY IS KEY</span>
+                    <h2>Weekly Study Routine</h2>
+                    <p>Track your daily study activities.</p>
+                </div>
+
+                <div class="routine-progress">
+                    <strong id="efficiency">0%</strong>
+                    <span>Weekly completion</span>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="routine-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Daily Activities</th>
+                            <th>Sunday</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Friday</th>
+                            <th>Saturday</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="routineBody"></tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="routine-legend">
+
+                <span>
+                    <i class="completed-square"></i>
+                    Completed
+                </span>
+
+                <span>
+                    <i class="pending-square"></i>
+                    Pending
+                </span>
+
+            </div>
+
+
+            <button class="add-routine-btn" id="addRoutineBtn" type="button">
+                + Add Daily Activity
+            </button>
+
+        </section>
+
+
+        <!-- =================================================
+             STUDY TIMER
+        ================================================== -->
+
+        <section class="panel study-entry timer-panel animate-section" id="studyTimer">
+
+            <div class="panel-heading">
+
+                <div>
+                    <span class="eyebrow">FOCUS TRACKER</span>
+                    <h2>Study Timer</h2>
+                    <p>Start your timer when you study and pause during breaks.</p>
+                </div>
+
+            </div>
+
+
+            <div class="timer-content">
+
+                <div class="timer-subject">
+
+                    <label for="timerSubject">What are you studying?</label>
+
+                    <select id="timerSubject">
+                        <option value="NRB">NRB Assistant</option>
+                        <option value="Nayab Subba">Nayab Subba</option>
+                        <option value="Other">Other Study</option>
+                    </select>
+
+                </div>
+
+
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+
+                <p class="timer-status" id="timerStatus">Ready to focus</p>
+
+
+                <div class="timer-controls">
+
+                    <button type="button" class="primary-btn" id="startTimerBtn">
+                        <i class="fas fa-play"></i>
+                        Start Studying
+                    </button>
+
+                    <button type="button" class="pause-timer-btn" id="pauseTimerBtn" disabled>
+                        <i class="fas fa-pause"></i>
+                        Pause
+                    </button>
+
+                    <button type="button" class="stop-timer-btn" id="stopTimerBtn" disabled>
+                        <i class="fas fa-stop"></i>
+                        Stop
+                    </button>
+
+                </div>
+
+
+                <div class="timer-note">
+                    <span>◷</span>
+                    <span>Your completed study time is automatically saved to your dashboard.</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             BOTTOM SUMMARY
+        ================================================== -->
+
+        <section class="bottom-summary">
+
+            <div class="summary-card animate-card">
+
+                <div class="summary-icon purple">◎</div>
+
+                <div>
+                    <span>Total Efficiency</span>
+                    <h2 id="totalEfficiency">0%</h2>
+                    <p>Routine completion rate</p>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card animate-card">
+
+                <div class="summary-icon orange">◷</div>
+
+                <div>
+                    <span>Total Study Hours</span>
+                    <h2 id="totalStudyHours">0 hrs</h2>
+                    <p>All recorded sessions</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <p>
+                © <span id="footerYear">2026</span>
+                LokSewa Tayari. All rights reserved.
+            </p>
+
+            <span>Stay consistent. Keep improving.</span>
+
+        </footer>
+
+    </main>
+
+
+    <!-- =====================================================
+         ADD ACTIVITY MODAL
+    ====================================================== -->
+
+    <div class="modal"
+         id="activityModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="activityTitle">
+
+        <div class="modal-content">
+
+            <button class="close-modal"
+                    id="closeModal"
+                    type="button"
+                    aria-label="Close">×</button>
+
+            <h2 id="activityTitle">Add Daily Activity</h2>
+
+            <form id="activityForm">
+
+                <label for="activityName">Activity Name</label>
+
+                <input type="text"
+                       id="activityName"
+                       placeholder="e.g. Mathematics"
+                       required
+                       maxlength="80">
+
+                <button type="submit" class="primary-btn">
+                    Add Activity
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         RESET CONFIRMATION MODAL
+    ====================================================== -->
+
+    <div class="modal"
+         id="resetModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="resetTitle">
+
+        <div class="modal-content reset-modal-content">
+
+            <button class="close-modal"
+                    id="closeResetModal"
+                    type="button"
+                    aria-label="Close">×</button>
+
+            <div class="reset-icon">↻</div>
+
+            <h2 id="resetTitle">Reset Dashboard?</h2>
+
+            <p class="reset-description">
+                This action will permanently clear your study progress.
+            </p>
+
+            <ul class="reset-list">
+                <li>NRB and Nayab Subba chapter progress</li>
+                <li>Weekly routine completion records</li>
+                <li>Recorded study hours and history</li>
+                <li>Added custom daily activities</li>
+            </ul>
+
+            <p class="reset-warning">
+                Your student name and profile photo will be preserved.
+            </p>
+
+            <div class="reset-actions">
+
+                <button type="button" class="cancel-reset-btn" id="cancelResetBtn">
+                    Cancel
+                </button>
+
+                <button type="button" class="confirm-reset-btn" id="confirmResetBtn">
+                    Yes, Reset
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SETTINGS MODAL
+    ====================================================== -->
+
+    <div class="modal"
+         id="settingsModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="settingsTitle">
+
+        <div class="modal-content settings-modal-content">
+
+            <button class="close-modal"
+                    type="button"
+                    data-close-modal="settingsModal"
+                    aria-label="Close Settings">×</button>
+
+
+            <div class="modal-header">
+
+                <span class="modal-icon">
+                    <i class="fas fa-sliders"></i>
+                </span>
+
+                <div>
+                    <h2 id="settingsTitle">Dashboard Settings</h2>
+                    <p>Customize your study environment.</p>
+                </div>
+
+            </div>
+
+
+            <!-- APPEARANCE -->
+
+            <div class="settings-section">
+
+                <h3>
+                    <i class="fas fa-palette"></i>
+                    Appearance
+                </h3>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Theme</strong>
+                        <p>Choose your preferred appearance.</p>
+                    </div>
+
+                    <select id="themeSetting">
+                        <option value="light">Light Mode</option>
+                        <option value="dark">Dark Mode</option>
+                        <option value="system">System Default</option>
+                    </select>
+
+                </div>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Accent Colour</strong>
+                        <p>Change the primary dashboard colour.</p>
+                    </div>
+
+                    <select id="accentColorSetting">
+                        <option value="#5479ed">Blue</option>
+                        <option value="#7955d9">Purple</option>
+                        <option value="#159b70">Green</option>
+                        <option value="#e58a32">Orange</option>
+                        <option value="#e05275">Rose</option>
+                        <option value="#0891b2">Cyan</option>
+                    </select>
+
+                </div>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Font Size</strong>
+                        <p>Adjust dashboard text size.</p>
+                    </div>
+
+                    <select id="fontSizeSetting">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+
+                </div>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Animations</strong>
+                        <p>Enable or disable visual animations.</p>
+                    </div>
+
+                    <label class="setting-switch">
+
+                        <input type="checkbox" id="animationsSetting" checked>
+
+                        <span class="switch-slider"></span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- STUDY PREFERENCES -->
+
+            <div class="settings-section">
+
+                <h3>
+                    <i class="fas fa-book-reader"></i>
+                    Study Preferences
+                </h3>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Daily Study Goal</strong>
+                        <p>Set your daily study target in hours.</p>
+                    </div>
+
+                    <input type="number"
+                           id="dailyGoalSetting"
+                           min="1"
+                           max="24"
+                           value="8">
+
+                </div>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Default Study Subject</strong>
+                        <p>Choose the subject selected by default.</p>
+                    </div>
+
+                    <select id="defaultSubjectSetting">
+                        <option value="NRB">NRB Assistant</option>
+                        <option value="Nayab Subba">Nayab Subba</option>
+                        <option value="Other">Other Study</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- NOTIFICATIONS -->
+
+            <div class="settings-section">
+
+                <h3>
+                    <i class="fas fa-bell"></i>
+                    Notifications
+                </h3>
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Study Reminders</strong>
+                        <p>Allow study reminder notifications.</p>
+                    </div>
+
+                    <label class="setting-switch">
+
+                        <input type="checkbox" id="notificationsSetting">
+
+                        <span class="switch-slider"></span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- DATA MANAGEMENT -->
+
+            <div class="settings-section">
+
+                <h3>
+                    <i class="fas fa-database"></i>
+                    Data Management
+                </h3>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Export Dashboard Data</strong>
+                        <p>Download your study records as a backup.</p>
+                    </div>
+
+                    <button type="button" class="secondary-action-btn" id="exportDataBtn">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+
+                </div>
+
+
+                <div class="setting-item">
+
+                    <div>
+                        <strong>Import Dashboard Data</strong>
+                        <p>Restore a previously exported backup.</p>
+                    </div>
+
+                    <button type="button" class="secondary-action-btn" id="importDataBtn">
+                        <i class="fas fa-upload"></i>
+                        Import
+                    </button>
+
+                    <input type="file"
+                           id="importDataInput"
+                           accept=".json,application/json"
+                           hidden>
+
+                </div>
+
+            </div>
+
+
+            <!-- SETTINGS ACTIONS -->
+
+            <div class="settings-actions">
+
+                <button type="button"
+                        class="cancel-reset-btn"
+                        data-close-modal="settingsModal">
+                    Close
+                </button>
+
+                <button type="button"
+                        class="primary-btn"
+                        id="saveSettingsBtn">
+                    <i class="fas fa-check"></i>
+                    Save Settings
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MY PROFILE MODAL
+    ====================================================== -->
+
+    <div class="modal"
+         id="profileModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="profileModalTitle">
+
+        <div class="modal-content profile-modal-content">
+
+            <button class="close-modal"
+                    type="button"
+                    data-close-modal="profileModal"
+                    aria-label="Close Profile">×</button>
+
+
+            <div class="modal-header">
+
+                <span class="modal-icon">
+                    <i class="fas fa-user-edit"></i>
+                </span>
+
+                <div>
+                    <h2 id="profileModalTitle">My Profile</h2>
+                    <p>Manage your student information.</p>
+                </div>
+
+            </div>
+
+
+            <div class="profile-edit-picture">
+
+                <img id="profileModalPreview"
+                     src="assets/images/sajankhadka.jpg"
+                     alt="Profile Preview">
+
+                <div>
+
+                    <strong>Profile Picture</strong>
+                    <p>Update your profile image.</p>
+
+                    <label for="profileModalInput" class="secondary-action-btn">
+                        <i class="fas fa-camera"></i>
+                        Change Photo
+                    </label>
+
+                    <input type="file"
+                           id="profileModalInput"
+                           accept="image/*"
+                           hidden>
+
+                </div>
+
+            </div>
+
+
+            <form id="profileForm">
+
+                <div class="form-group">
+
+                    <label for="profileNameInput">Full Name</label>
+
+                    <input type="text"
+                           id="profileNameInput"
+                           placeholder="Enter your full name"
+                           maxlength="60"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="profileEmailInput">Email Address</label>
+
+                    <input type="email"
+                           id="profileEmailInput"
+                           placeholder="Enter your email address">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="profileExamInput">Exam Preparation</label>
+
+                    <select id="profileExamInput">
+                        <option value="NRB Assistant">NRB Assistant</option>
+                        <option value="Nayab Subba">Nayab Subba</option>
+                        <option value="Kharidar">Kharidar</option>
+                        <option value="Multiple Exams">Multiple Exams</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="profileGoalInput">Daily Study Goal (Hours)</label>
+
+                    <input type="number"
+                           id="profileGoalInput"
+                           min="1"
+                           max="24"
+                           value="8">
+
+                </div>
+
+
+                <div class="profile-actions">
+
+                    <button type="button"
+                            class="cancel-reset-btn"
+                            data-close-modal="profileModal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-btn" id="saveProfileBtn">
+                        <i class="fas fa-save"></i>
+                        Save Profile
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         HELP & SUPPORT MODAL
+    ====================================================== -->
+
+    <div class="modal"
+         id="helpModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="helpTitle">
+
+        <div class="modal-content help-modal-content">
+
+            <button class="close-modal"
+                    type="button"
+                    data-close-modal="helpModal"
+                    aria-label="Close Help">×</button>
+
+
+            <div class="modal-header">
+
+                <span class="modal-icon">
+                    <i class="fas fa-headset"></i>
+                </span>
+
+                <div>
+                    <h2 id="helpTitle">Help &amp; Support</h2>
+                    <p>Find answers and get assistance.</p>
+                </div>
+
+            </div>
+
+
+            <div class="ai-support-card">
+
+                <div class="ai-support-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+
+                <div class="ai-support-content">
+
+                    <span class="ai-label">AI STUDY SUPPORT</span>
+
+                    <h3>Need help with your preparation?</h3>
+
+                    <p>
+                        Get assistance with NRB, Nayab Subba, Kharidar,
+                        study planning and general preparation questions.
+                    </p>
+
+                    <button type="button" class="primary-btn" id="openAiAssistantBtn">
+                        <i class="fas fa-comments"></i>
+                        Open AI Study Assistant
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="help-section">
+
+                <h3>Dashboard User Guide</h3>
+
+
+                <div class="help-topic">
+
+                    <div class="help-topic-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+
+                    <div>
+                        <strong>Dashboard &amp; Analytics</strong>
+                        <p>Monitor completed chapters, study hours, weekly performance and progress statistics.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="help-topic">
+
+                    <div class="help-topic-icon">
+                        <i class="fas fa-calendar-days"></i>
+                    </div>
+
+                    <div>
+                        <strong>Study Calendar</strong>
+                        <p>Open Calendar from the navigation menu to manage your study schedule.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="help-topic">
+
+                    <div class="help-topic-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+
+                    <div>
+                        <strong>Exam Syllabus</strong>
+                        <p>Open Exam Syllabus to review topics, update progress and manage preparation.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="help-topic">
+
+                    <div class="help-topic-icon">
+                        <i class="fas fa-stopwatch"></i>
+                    </div>
+
+                    <div>
+                        <strong>Study Timer</strong>
+                        <p>Select a subject, start studying and stop the timer to record your study session.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="help-topic">
+
+                    <div class="help-topic-icon">
+                        <i class="fas fa-cloud-arrow-down"></i>
+                    </div>
+
+                    <div>
+                        <strong>Backup &amp; Data</strong>
+                        <p>Use Settings to export your dashboard data and keep a backup of your progress.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="help-section">
+
+                <h3>Frequently Asked Questions</h3>
+
+
+                <details class="help-faq">
+
+                    <summary>Is my dashboard data saved automatically?</summary>
+
+                    <p>
+                        The dashboard uses browser local storage for its supported records.
+                        Clearing browser data may remove locally stored information.
+                        Export backups regularly.
+                    </p>
+
+                </details>
+
+
+                <details class="help-faq">
+
+                    <summary>Can I use this dashboard on another device?</summary>
+
+                    <p>
+                        Local browser data does not automatically synchronize between devices.
+                        Use the export and import options to transfer supported dashboard records.
+                    </p>
+
+                </details>
+
+
+                <details class="help-faq">
+
+                    <summary>Can I track multiple exams?</summary>
+
+                    <p>
+                        The dashboard currently provides NRB Assistant and Nayab Subba
+                        progress sections. Other exam preparation options are available
+                        in the profile settings.
+                    </p>
+
+                </details>
+
+
+                <details class="help-faq">
+
+                    <summary>How can I report a problem?</summary>
+
+                    <p>
+                        You can contact the developer through the portfolio website
+                        linked in the About section.
+                    </p>
+
+                </details>
+
+            </div>
+
+
+            <div class="support-contact">
+
+                <h3>Still need help?</h3>
+
+                <p>Visit the developer portfolio for contact information and more projects.</p>
+
+                <a href="https://sajankhadka.pages.dev/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="secondary-action-btn">
+                    <i class="fas fa-globe"></i>
+                    Contact Developer
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ABOUT MODAL
+    ====================================================== -->
+
+    <div class="modal"
+         id="aboutModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="aboutTitle">
+
+        <div class="modal-content about-modal-content">
+
+            <button class="close-modal"
+                    type="button"
+                    data-close-modal="aboutModal"
+                    aria-label="Close About">×</button>
+
+
+            <div class="about-brand">
+
+                <div class="about-logo">LT</div>
+
+                <h2 id="aboutTitle">LokSewa Tayari</h2>
+
+                <span class="about-version">Version 1.0</span>
+
+                <p>
+                    A personal study management and preparation platform for Lok Sewa aspirants.
+                </p>
+
+            </div>
+
+
+            <div class="about-section">
+
+                <h3>About This Project</h3>
+
+                <p>
+                    LokSewa Tayari is designed to help students organize their preparation,
+                    monitor study performance and maintain consistency throughout their
+                    examination journey.
+                </p>
+
+                <p>
+                    The platform brings study tracking, syllabus progress, calendar
+                    management and productivity tools together in one place.
+                </p>
+
+            </div>
+
+
+            <div class="about-section">
+
+                <h3>Available Features</h3>
+
+                <div class="about-feature-grid">
+
+                    <div>
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Study Analytics</span>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-book-open"></i>
+                        <span>Syllabus Tracking</span>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Study Calendar</span>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-stopwatch"></i>
+                        <span>Study Timer</span>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-list-check"></i>
+                        <span>Weekly Routine</span>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-sliders"></i>
+                        <span>Custom Settings</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="developer-card">
+
+                <div class="developer-avatar">
+
+                    <img src="assets/images/sajankhadka.jpg"
+                         alt="Sajan Khadka"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+                    <span style="display:none;">SK</span>
+
+                </div>
+
+
+                <div class="developer-info">
+
+                    <span class="developer-label">DESIGNED &amp; DEVELOPED BY</span>
+
+                    <h3>Sajan Khadka</h3>
+
+                    <p>Student · Aspiring Full-Stack Developer</p>
+
+                    <a href="https://sajankhadka.pages.dev/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <i class="fas fa-globe"></i>
+                        sajankhadka.pages.dev
+                        <i class="fas fa-arrow-up-right-from-square"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="about-footer">
+
+                <p>Built to support focused learning and consistent preparation.</p>
+
+                <span>
+                    © <span id="aboutYear">2026</span>
+                    Sajan Khadka. All rights reserved.
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         AI STUDY ASSISTANT PREVIEW
+    ====================================================== -->
+
+    <div class="modal"
+         id="aiAssistantModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="aiAssistantTitle">
+
+        <div class="modal-content ai-modal-content">
+
+            <button class="close-modal"
+                    type="button"
+                    data-close-modal="aiAssistantModal"
+                    aria-label="Close AI Assistant">×</button>
+
+
+            <div class="ai-chat-header">
+
+                <div class="ai-chat-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+
+                <div>
+                    <h2 id="aiAssistantTitle">AI Study Assistant</h2>
+                    <p>LokSewa preparation support</p>
+                </div>
+
+                <span class="ai-status">
+                    <i class="fas fa-circle"></i>
+                    Interface Preview
+                </span>
+
+            </div>
+
+
+            <div class="ai-chat-messages" id="aiChatMessages">
+
+                <div class="ai-message assistant-message">
+
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+
+                    <div class="message-content">
+
+                        <strong>AI Study Assistant</strong>
+
+                        <p>
+                            Welcome! This assistant is designed to help with Lok Sewa
+                            preparation, study planning, subject explanations and practice questions.
+                        </p>
+
+                        <small>AI connection has not been configured yet.</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="ai-suggestions">
+
+                <button type="button" class="ai-suggestion">
+                    Explain Banking Concepts
+                </button>
+
+                <button type="button" class="ai-suggestion">
+                    Create a Study Plan
+                </button>
+
+                <button type="button" class="ai-suggestion">
+                    Practice MCQs
+                </button>
+
+            </div>
+
+
+            <form id="aiChatForm" class="ai-chat-form">
+
+                <input type="text"
+                       id="aiChatInput"
+                       placeholder="Ask a study-related question..."
+                       maxlength="1000"
+                       autocomplete="off"
+                       disabled>
+
+                <button type="submit"
+                        id="aiChatSendBtn"
+                        disabled
+                        aria-label="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+
+            </form>
+
+
+            <p class="ai-disclaimer">
+                AI responses will be enabled after secure API/backend integration.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         WEEKLY ROUTINE CHECKBOX SIZE FIX
+         24 x 24 PIXELS
+    ====================================================== -->
+
+    <style>
+        .routine-table input[type="checkbox"] {
+            width: 24px !important;
+            height: 24px !important;
+            min-width: 24px;
+            min-height: 24px;
+
+            margin: 0;
+            padding: 0;
+
+            accent-color: var(--primary);
+            cursor: pointer;
+
+            vertical-align: middle;
+            transform: scale(1.05);
+            transform-origin: center;
+        }
+
+        .routine-table td {
+            vertical-align: middle;
+        }
+
+        .routine-table input[type="checkbox"]:hover {
+            transform: scale(1.15);
+        }
+
+        .routine-table input[type="checkbox"]:focus-visible {
+            outline: 3px solid var(--primary-light);
+            outline-offset: 3px;
+        }
+    </style>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script src="animation.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

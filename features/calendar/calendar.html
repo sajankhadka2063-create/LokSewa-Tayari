@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Study Calendar | LokSewa Tayari</title>
+
+    <meta
+        name="description"
+        content="Manage your LokSewa study schedule, daily tasks and important events with LokSewa Tayari Calendar."
+    >
+
+    <meta name="theme-color" content="#5479ed">
+
+    <meta name="author" content="LokSewa Tayari">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="calendar.css">
+
+</head>
+
+<body>
+
+    <div class="calendar-app">
+
+        <!-- =====================================
+             HEADER
+        ====================================== -->
+
+        <header class="calendar-header">
+
+            <div class="header-left">
+
+                <a href="../../index.html" class="back-button">
+                    <span>←</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="brand">
+
+                    <div class="brand-icon">LT</div>
+
+                    <div>
+                        <h1>LokSewa Tayari</h1>
+                        <p>Study Calendar</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="today-info">
+
+                    <span class="today-label">TODAY</span>
+
+                    <strong id="todayEnglish">Loading...</strong>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- =====================================
+             MAIN CONTENT
+        ====================================== -->
+
+        <main class="calendar-main">
+
+            <!-- PAGE INTRO -->
+
+            <section class="page-intro">
+
+                <div>
+
+                    <span class="section-tag">
+                        YOUR STUDY PLANNER
+                    </span>
+
+                    <h2>My Calendar</h2>
+
+                    <p>
+                        Plan your study schedule, track important dates
+                        and manage your LokSewa preparation.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="today-button"
+                    id="goTodayBtn"
+                >
+                    Today
+                </button>
+
+            </section>
+
+
+            <!-- =====================================
+                 SUMMARY CARDS
+            ====================================== -->
+
+            <section class="calendar-summary">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon blue">
+                        📅
+                    </div>
+
+                    <div>
+                        <span>Selected Date</span>
+                        <h3 id="selectedDateSummary">--</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon purple">
+                        📚
+                    </div>
+
+                    <div>
+                        <span>Study Tasks</span>
+                        <h3 id="totalTasks">0</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon orange">
+                        ⏰
+                    </div>
+
+                    <div>
+                        <span>Upcoming Events</span>
+                        <h3 id="upcomingEvents">0</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon green">
+                        ✓
+                    </div>
+
+                    <div>
+                        <span>Completed Tasks</span>
+                        <h3 id="completedTasks">0</h3>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 CALENDAR LAYOUT
+            ====================================== -->
+
+            <section class="calendar-layout">
+
+                <!-- MAIN CALENDAR -->
+
+                <div class="calendar-panel">
+
+                    <!-- CALENDAR TOOLBAR -->
+
+                    <div class="calendar-toolbar">
+
+                        <div class="month-information">
+
+                            <h2 id="englishMonth">
+                                Loading...
+                            </h2>
+
+                            <p>
+                                Monthly Study Overview
+                            </p>
+
+                        </div>
+
+                        <div class="calendar-controls">
+
+                            <button
+                                type="button"
+                                class="nav-month-btn"
+                                id="previousMonth"
+                                aria-label="Previous month"
+                                title="Previous month"
+                            >
+                                &#10094;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="nav-month-btn"
+                                id="nextMonth"
+                                aria-label="Next month"
+                                title="Next month"
+                            >
+                                &#10095;
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CALENDAR LEGEND -->
+
+                    <div class="calendar-legend">
+
+                        <div class="legend-item">
+                            <span class="legend-dot today-dot"></span>
+                            Today
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot selected-dot"></span>
+                            Selected Date
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot event-dot"></span>
+                            Events
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot task-dot"></span>
+                            Study Tasks
+                        </div>
+
+                    </div>
+
+
+                    <!-- WEEKDAYS -->
+
+                    <div class="calendar-weekdays">
+
+                        <div>Sunday</div>
+                        <div>Monday</div>
+                        <div>Tuesday</div>
+                        <div>Wednesday</div>
+                        <div>Thursday</div>
+                        <div>Friday</div>
+                        <div>Saturday</div>
+
+                    </div>
+
+
+                    <!-- CALENDAR GRID -->
+
+                    <div
+                        class="calendar-grid"
+                        id="calendarGrid"
+                        aria-label="Monthly calendar"
+                    >
+
+                        <!-- Generated by calendar.js -->
+
+                    </div>
+
+
+                    <!-- CALENDAR FOOTER -->
+
+                    <div class="calendar-footer">
+
+                        <p>
+                            <span class="footer-indicator"></span>
+                            English Calendar (AD)
+                        </p>
+
+                        <p>
+                            Select any date to manage your study plan.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     RIGHT SIDEBAR
+                ====================================== -->
+
+                <aside class="date-sidebar">
+
+                    <!-- SELECTED DATE -->
+
+                    <div class="sidebar-card selected-date-card">
+
+                        <div class="sidebar-heading">
+
+                            <h3>Selected Date</h3>
+
+                            <span class="heading-icon">
+                                📌
+                            </span>
+
+                        </div>
+
+                        <div class="selected-date-display">
+
+                            <span id="selectedWeekday">
+                                Select a date
+                            </span>
+
+                            <h2 id="selectedEnglishDate">
+                                --
+                            </h2>
+
+                        </div>
+
+                        <div class="date-divider"></div>
+
+                        <div class="date-details">
+
+                            <div>
+                                <span>Day</span>
+                                <strong id="detailWeekday">--</strong>
+                            </div>
+
+                            <div>
+                                <span>Full Date</span>
+                                <strong id="detailEnglishDate">--</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- STUDY PLANNER -->
+
+                    <div class="sidebar-card task-card">
+
+                        <div class="sidebar-heading">
+
+                            <h3>Study Planner</h3>
+
+                            <span class="heading-icon">
+                                📖
+                            </span>
+
+                        </div>
+
+                        <p class="sidebar-description">
+                            Add your study tasks for the selected date.
+                        </p>
+
+                        <form id="taskForm">
+
+                            <!-- TASK NAME -->
+
+                            <div class="form-group">
+
+                                <label for="taskTitle">
+                                    Task Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="taskTitle"
+                                    placeholder="e.g. Accounting Chapter 1"
+                                    required
+                                    maxlength="100"
+                                >
+
+                            </div>
+
+
+                            <!-- SUBJECT -->
+
+                            <div class="form-group">
+
+                                <label for="taskSubject">
+                                    Subject
+                                </label>
+
+                                <select id="taskSubject" required>
+
+                                    <option value="">
+                                        Select Subject
+                                    </option>
+
+                                    <optgroup label="NRB Preparation">
+
+                                        <option value="Accounting">
+                                            Accounting
+                                        </option>
+
+                                        <option value="Information Technology">
+                                            Information Technology
+                                        </option>
+
+                                        <option value="Management">
+                                            Management
+                                        </option>
+
+                                        <option value="Constitution and Banking Laws">
+                                            Constitution and Banking Laws
+                                        </option>
+
+                                        <option value="Banking">
+                                            Banking
+                                        </option>
+
+                                        <option value="Economics">
+                                            Economics
+                                        </option>
+
+                                        <option value="Mathematics">
+                                            Mathematics
+                                        </option>
+
+                                    </optgroup>
+
+                                    <optgroup label="Nayab Subba Preparation">
+
+                                        <option value="General Knowledge">
+                                            General Knowledge
+                                        </option>
+
+                                        <option value="Constitution">
+                                            Constitution
+                                        </option>
+
+                                        <option value="Public Administration">
+                                            Public Administration
+                                        </option>
+
+                                        <option value="Office Management">
+                                            Office Management
+                                        </option>
+
+                                        <option value="Management Studies">
+                                            Management Studies
+                                        </option>
+
+                                        <option value="Public Service Laws">
+                                            Public Service Laws
+                                        </option>
+
+                                    </optgroup>
+
+                                    <option value="Revision">
+                                        Revision
+                                    </option>
+
+                                    <option value="Mock Test">
+                                        Mock Test
+                                    </option>
+
+                                    <option value="Other">
+                                        Other
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- STUDY TIME -->
+
+                            <div class="form-group">
+
+                                <label for="taskTime">
+                                    Study Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    id="taskTime"
+                                >
+
+                            </div>
+
+
+                            <!-- ADD BUTTON -->
+
+                            <button
+                                type="submit"
+                                class="add-task-button"
+                            >
+                                + Add Study Task
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- DAILY TASKS -->
+
+                    <div class="sidebar-card daily-tasks-card">
+
+                        <div class="sidebar-heading">
+
+                            <h3>Daily Tasks</h3>
+
+                            <span
+                                class="task-count"
+                                id="dailyTaskCount"
+                            >
+                                0
+                            </span>
+
+                        </div>
+
+                        <div
+                            id="dailyTaskList"
+                            class="daily-task-list"
+                        >
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">
+                                    📝
+                                </div>
+
+                                <p>No tasks planned yet.</p>
+
+                                <span>
+                                    Add a study task for this date.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- UPCOMING EVENTS -->
+
+                    <div class="sidebar-card events-card">
+
+                        <div class="sidebar-heading">
+
+                            <h3>Upcoming Events</h3>
+
+                            <span class="heading-icon">
+                                🔔
+                            </span>
+
+                        </div>
+
+                        <div id="upcomingEventsList">
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">
+                                    📆
+                                </div>
+
+                                <p>No upcoming events.</p>
+
+                                <span>
+                                    Your pending study tasks will appear here.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </section>
+
+
+            <!-- =====================================
+                 STUDY NOTE
+            ====================================== -->
+
+            <section class="calendar-note">
+
+                <div class="note-icon">
+                    💡
+                </div>
+
+                <div>
+
+                    <h3>
+                        Stay Consistent with Your Preparation
+                    </h3>
+
+                    <p>
+                        Use your calendar to plan daily study targets,
+                        revision sessions, mock tests and examination dates.
+                        Consistency is more important than occasional long
+                        study sessions.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- =====================================
+             FOOTER
+        ====================================== -->
+
+        <footer class="calendar-page-footer">
+
+            <p>
+                © <span id="currentYear"></span>
+                LokSewa Tayari. All rights reserved.
+            </p>
+
+            <a href="../../index.html">
+                Back to Dashboard
+            </a>
+
+        </footer>
+
+    </div>
+
+
+    <!-- =====================================
+         JAVASCRIPT FILES
+         Load animation before calendar.js
+    ====================================== -->
+
+    <script src="animation.js"></script>
+    <script src="calendar.js"></script>
+
+</body>
+
+</html>

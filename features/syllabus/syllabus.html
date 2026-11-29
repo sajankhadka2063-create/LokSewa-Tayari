@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="LokSewa Tayari - NRB and Nayab Subba complete examination syllabus and study progress tracker.">
+
+    <title>Exam Syllabus | LokSewa Tayari</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Main Dashboard CSS -->
+    <link rel="stylesheet" href="../../style.css">
+
+    <!-- Syllabus CSS -->
+    <link rel="stylesheet" href="syllabus.css">
+</head>
+
+<body>
+
+    <div class="syllabus-page">
+
+        <!-- =====================================
+             SIDEBAR / TOP NAVIGATION
+        ====================================== -->
+
+        <header class="syllabus-header">
+
+            <div class="syllabus-header-left">
+
+                <a href="../../index.html" class="syllabus-back-btn" aria-label="Back to dashboard">
+                    <span class="back-icon">←</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="syllabus-brand">
+                    <div class="syllabus-brand-icon">LT</div>
+
+                    <div class="syllabus-brand-text">
+                        <h1>LokSewa Tayari</h1>
+                        <span>Study Management System</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="syllabus-header-right">
+
+                <div class="syllabus-header-date">
+                    <span class="header-date-icon">📅</span>
+                    <span id="syllabusCurrentDate">Loading date...</span>
+                </div>
+
+                <a href="../../index.html" class="header-dashboard-link">
+                    Go to Dashboard
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- =====================================
+             MAIN CONTENT
+        ====================================== -->
+
+        <main class="syllabus-main">
+
+            <!-- PAGE INTRODUCTION -->
+
+            <section class="syllabus-welcome">
+
+                <div class="syllabus-welcome-content">
+
+                    <div class="syllabus-breadcrumb">
+                        <a href="../../index.html">Dashboard</a>
+                        <span>/</span>
+                        <span>Exam Syllabus</span>
+                    </div>
+
+                    <span class="syllabus-eyebrow">
+                        YOUR EXAM PREPARATION
+                    </span>
+
+                    <h2>
+                        Complete Exam <span>Syllabus</span>
+                    </h2>
+
+                    <p>
+                        Organize your preparation, track every topic,
+                        and monitor your progress for NRB and Lok Sewa examinations.
+                    </p>
+
+                    <div class="syllabus-welcome-tags">
+                        <span>📚 Complete Syllabus</span>
+                        <span>📊 Progress Tracking</span>
+                        <span>🎯 Study Planning</span>
+                    </div>
+
+                </div>
+
+                <div class="syllabus-welcome-illustration">
+                    <div class="syllabus-illustration-circle">
+                        <span>📖</span>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 EXAM SELECTION
+            ====================================== -->
+
+            <section class="exam-selection-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">SELECT YOUR EXAM</span>
+                        <h2>Choose Examination</h2>
+                        <p>Select the examination whose syllabus you want to study.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="exam-selection-grid">
+
+                    <!-- NRB -->
+
+                    <button
+                        type="button"
+                        class="exam-card active"
+                        id="selectNRB"
+                        data-exam="nrb"
+                        aria-pressed="true"
+                    >
+
+                        <div class="exam-card-top">
+                            <div class="exam-icon nrb-icon">🏦</div>
+                            <span class="exam-selected-indicator">✓</span>
+                        </div>
+
+                        <div class="exam-card-content">
+
+                            <span class="exam-card-category">
+                                BANKING EXAMINATION
+                            </span>
+
+                            <h3>NRB Assistant Level 4</h3>
+
+                            <p>
+                                Assistant Second Class — Nepal Rastra Bank
+                            </p>
+
+                        </div>
+
+                        <div class="exam-card-footer">
+                            <span>2 Written Papers</span>
+                            <span class="exam-card-arrow">→</span>
+                        </div>
+
+                    </button>
+
+
+                    <!-- NAYAB SUBBA -->
+
+                    <button
+                        type="button"
+                        class="exam-card"
+                        id="selectNayab"
+                        data-exam="nayab"
+                        aria-pressed="false"
+                    >
+
+                        <div class="exam-card-top">
+                            <div class="exam-icon nayab-icon">🏛️</div>
+                            <span class="exam-selected-indicator">✓</span>
+                        </div>
+
+                        <div class="exam-card-content">
+
+                            <span class="exam-card-category">
+                                PUBLIC SERVICE EXAMINATION
+                            </span>
+
+                            <h3>Nayab Subba</h3>
+
+                            <p>
+                                Non-Technical First Class — Nayab Subba or Equivalent
+                            </p>
+
+                        </div>
+
+                        <div class="exam-card-footer">
+                            <span>3 Written Papers</span>
+                            <span class="exam-card-arrow">→</span>
+                        </div>
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 OVERALL PROGRESS
+            ====================================== -->
+
+            <section class="syllabus-overview-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">YOUR PERFORMANCE</span>
+                        <h2>Syllabus Overview</h2>
+                        <p>Monitor your preparation progress.</p>
+                    </div>
+
+                    <div class="overview-exam-label" id="overviewExamLabel">
+                        NRB Assistant Level 4
+                    </div>
+
+                </div>
+
+
+                <div class="syllabus-stats-grid">
+
+                    <!-- Total Topics -->
+
+                    <div class="syllabus-stat-card">
+
+                        <div class="syllabus-stat-icon total-icon">
+                            📚
+                        </div>
+
+                        <div class="syllabus-stat-info">
+                            <span>Total Topics</span>
+                            <h3 id="totalSyllabusTopics">0</h3>
+                            <small>Complete syllabus</small>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Completed -->
+
+                    <div class="syllabus-stat-card">
+
+                        <div class="syllabus-stat-icon completed-icon">
+                            ✓
+                        </div>
+
+                        <div class="syllabus-stat-info">
+                            <span>Completed</span>
+                            <h3 id="completedSyllabusTopics">0</h3>
+                            <small>Topics completed</small>
+                        </div>
+
+                    </div>
+
+
+                    <!-- In Progress -->
+
+                    <div class="syllabus-stat-card">
+
+                        <div class="syllabus-stat-icon progress-icon">
+                            ◷
+                        </div>
+
+                        <div class="syllabus-stat-info">
+                            <span>In Progress</span>
+                            <h3 id="inProgressSyllabusTopics">0</h3>
+                            <small>Currently studying</small>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Remaining -->
+
+                    <div class="syllabus-stat-card">
+
+                        <div class="syllabus-stat-icon remaining-icon">
+                            ⏳
+                        </div>
+
+                        <div class="syllabus-stat-info">
+                            <span>Not Started</span>
+                            <h3 id="remainingSyllabusTopics">0</h3>
+                            <small>Topics remaining</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Overall Progress Bar -->
+
+                <div class="overall-progress-card">
+
+                    <div class="overall-progress-top">
+
+                        <div>
+                            <h3>Overall Syllabus Completion</h3>
+                            <p>Your total preparation progress</p>
+                        </div>
+
+                        <div class="overall-progress-percentage" id="overallSyllabusPercentage">
+                            0%
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="overall-progress-track"
+                        role="progressbar"
+                        aria-label="Overall syllabus completion"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                        id="overallSyllabusProgress"
+                    >
+                        <div
+                            class="overall-progress-fill"
+                            id="overallSyllabusProgressFill"
+                        ></div>
+                    </div>
+
+                    <div class="overall-progress-bottom">
+                        <span id="overallCompletedText">0 topics completed</span>
+                        <span id="overallRemainingText">0 topics remaining</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 PAPER SELECTION
+            ====================================== -->
+
+            <section class="paper-selection-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">EXAMINATION STRUCTURE</span>
+                        <h2>Choose Your Paper</h2>
+                        <p>Select a paper to explore its complete syllabus.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="paper-tabs-wrapper">
+
+                    <div
+                        class="paper-tabs"
+                        id="paperTabs"
+                        role="tablist"
+                        aria-label="Examination papers"
+                    >
+
+                        <!-- Dynamically generated by syllabus.js -->
+
+                        <div class="paper-tabs-loading">
+                            Loading examination papers...
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Selected Paper Information -->
+
+                <div class="selected-paper-info" id="selectedPaperInfo">
+
+                    <div class="selected-paper-heading">
+
+                        <div class="selected-paper-title">
+
+                            <span class="selected-paper-label">
+                                SELECTED PAPER
+                            </span>
+
+                            <h3 id="selectedPaperName">
+                                Select a paper
+                            </h3>
+
+                            <p id="selectedPaperDescription">
+                                Choose an examination paper to view its syllabus.
+                            </p>
+
+                        </div>
+
+                        <div class="paper-marks-info">
+
+                            <div class="paper-marks-item">
+                                <span>Total Marks</span>
+                                <strong id="selectedPaperMarks">—</strong>
+                            </div>
+
+                            <div class="paper-marks-item">
+                                <span>Time</span>
+                                <strong id="selectedPaperTime">—</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Paper Progress -->
+
+                    <div class="paper-progress-area">
+
+                        <div class="paper-progress-header">
+                            <span>Paper Completion</span>
+                            <strong id="paperProgressPercentage">0%</strong>
+                        </div>
+
+                        <div
+                            class="paper-progress-track"
+                            role="progressbar"
+                            aria-label="Selected paper completion"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                            id="paperProgressBar"
+                        >
+                            <div
+                                class="paper-progress-fill"
+                                id="paperProgressFill"
+                            ></div>
+                        </div>
+
+                        <div class="paper-progress-footer">
+                            <span id="paperCompletedCount">0 completed</span>
+                            <span id="paperTotalCount">0 total topics</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 SYLLABUS TOOLBAR
+            ====================================== -->
+
+            <section class="syllabus-content-section">
+
+                <div class="syllabus-toolbar">
+
+                    <div class="syllabus-toolbar-heading">
+
+                        <div>
+                            <span class="section-label">DETAILED SYLLABUS</span>
+                            <h2>Subjects & Topics</h2>
+                        </div>
+
+                    </div>
+
+
+                    <div class="syllabus-toolbar-controls">
+
+                        <!-- Search -->
+
+                        <div class="syllabus-search-box">
+
+                            <span class="search-icon">⌕</span>
+
+                            <input
+                                type="search"
+                                id="syllabusSearch"
+                                placeholder="Search subject or topic..."
+                                autocomplete="off"
+                                aria-label="Search syllabus"
+                            >
+
+                            <button
+                                type="button"
+                                id="clearSyllabusSearch"
+                                class="clear-search-btn"
+                                aria-label="Clear search"
+                                hidden
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+
+                        <!-- Status Filter -->
+
+                        <select
+                            id="syllabusStatusFilter"
+                            class="syllabus-filter"
+                            aria-label="Filter by completion status"
+                        >
+                            <option value="all">All Topics</option>
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+
+
+                        <!-- Priority Filter -->
+
+                        <select
+                            id="syllabusPriorityFilter"
+                            class="syllabus-filter"
+                            aria-label="Filter by priority"
+                        >
+                            <option value="all">All Priorities</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Filter Buttons -->
+
+                <div class="syllabus-quick-filters">
+
+                    <button
+                        type="button"
+                        class="quick-filter-btn active"
+                        data-filter="all"
+                    >
+                        All Topics
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-filter-btn"
+                        data-filter="not-started"
+                    >
+                        Not Started
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-filter-btn"
+                        data-filter="in-progress"
+                    >
+                        In Progress
+                    </button>
+
+                    <button
+                        type="button"
+                        class="quick-filter-btn"
+                        data-filter="completed"
+                    >
+                        Completed
+                    </button>
+
+                </div>
+
+
+                <!-- Syllabus List -->
+
+                <div class="syllabus-list-container" id="syllabusListContainer">
+
+                    <div class="syllabus-loading-state" id="syllabusLoading">
+
+                        <div class="syllabus-loader"></div>
+
+                        <h3>Loading Complete Syllabus...</h3>
+
+                        <p>
+                            Preparing your examination subjects and topics.
+                        </p>
+
+                    </div>
+
+
+                    <!--
+                        syllabus.js will dynamically render:
+
+                        Subject
+                          ├── Topic
+                          ├── Topic
+                          └── Topic
+
+                        Every topic will have:
+                        - Completion status
+                        - Priority
+                        - Notes
+                        - Revision count
+                        - Practice question count
+                    -->
+
+                    <div
+                        class="syllabus-subjects-list"
+                        id="syllabusSubjectsList"
+                    ></div>
+
+
+                    <!-- Empty Search Result -->
+
+                    <div
+                        class="syllabus-empty-state"
+                        id="syllabusEmptyState"
+                        hidden
+                    >
+
+                        <div class="empty-state-icon">🔍</div>
+
+                        <h3>No Topics Found</h3>
+
+                        <p>
+                            No syllabus topics match your search or selected filters.
+                        </p>
+
+                        <button
+                            type="button"
+                            id="resetSyllabusFilters"
+                            class="reset-filter-btn"
+                        >
+                            Reset Filters
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 STUDY PROGRESS SUMMARY
+            ====================================== -->
+
+            <section class="study-summary-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">STUDY ANALYSIS</span>
+                        <h2>Your Study Summary</h2>
+                        <p>Review your preparation activity.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="study-summary-grid">
+
+                    <div class="study-summary-card">
+
+                        <div class="summary-card-icon">📝</div>
+
+                        <div>
+                            <span>Notes Created</span>
+                            <h3 id="totalSyllabusNotes">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="study-summary-card">
+
+                        <div class="summary-card-icon">🔄</div>
+
+                        <div>
+                            <span>Total Revisions</span>
+                            <h3 id="totalSyllabusRevisions">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="study-summary-card">
+
+                        <div class="summary-card-icon">✍️</div>
+
+                        <div>
+                            <span>Practice Questions</span>
+                            <h3 id="totalSyllabusQuestions">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="study-summary-card">
+
+                        <div class="summary-card-icon">🎯</div>
+
+                        <div>
+                            <span>High Priority Topics</span>
+                            <h3 id="highPriorityTopics">0</h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 SYLLABUS GUIDELINES
+            ====================================== -->
+
+            <section class="syllabus-guidelines-section">
+
+                <div class="guidelines-header">
+                    <div class="guidelines-icon">💡</div>
+
+                    <div>
+                        <h3>How to Use This Syllabus</h3>
+                        <p>Follow a consistent study and revision process.</p>
+                    </div>
+                </div>
+
+
+                <div class="guidelines-grid">
+
+                    <div class="guideline-item">
+                        <span class="guideline-number">01</span>
+                        <div>
+                            <h4>Choose Your Exam</h4>
+                            <p>Select NRB Assistant or Nayab Subba.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="guideline-item">
+                        <span class="guideline-number">02</span>
+                        <div>
+                            <h4>Select a Paper</h4>
+                            <p>Open the paper and explore its subjects.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="guideline-item">
+                        <span class="guideline-number">03</span>
+                        <div>
+                            <h4>Study Each Topic</h4>
+                            <p>Update the status as you complete your study.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="guideline-item">
+                        <span class="guideline-number">04</span>
+                        <div>
+                            <h4>Revise & Practice</h4>
+                            <p>Track revision and question practice regularly.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 DATA SOURCE NOTICE
+            ====================================== -->
+
+            <section class="syllabus-source-notice">
+
+                <div class="source-notice-icon">ℹ️</div>
+
+                <div>
+                    <h4>About This Syllabus</h4>
+
+                    <p>
+                        The examination syllabus is organized using the
+                        uploaded Nepal Rastra Bank and Public Service Commission
+                        syllabus documents. Always refer to the latest official
+                        syllabus and examination notices for updates.
+                    </p>
+                </div>
+
+            </section>
+
+
+        </main>
+
+
+        <!-- =====================================
+             FOOTER
+        ====================================== -->
+
+        <footer class="syllabus-footer">
+
+            <div class="footer-left">
+                <strong>LokSewa Tayari</strong>
+                <span>Study smart. Prepare consistently. Achieve your goal.</span>
+            </div>
+
+            <div class="footer-right">
+                <span>Developed for Lok Sewa preparation</span>
+                <span>© <span id="syllabusYear"></span> LokSewa Tayari</span>
+            </div>
+
+        </footer>
+
+    </div>
+
+
+    <!-- =====================================
+         SYLLABUS SCRIPT
+    ====================================== -->
+
+    <script src="syllabus.js"></script>
+
+</body>
+</html>
