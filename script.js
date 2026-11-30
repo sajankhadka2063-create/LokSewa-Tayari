@@ -2,20 +2,9 @@
 "use strict";
 
 /* =========================================================
-   LOKSEWA TAYARI
-   COMPLETE DASHBOARD SCRIPT
-   Version: 5.0
-
-   Features:
-   - Dashboard statistics
-   - NRB and Nayab Subba chapter tracking
-   - Weekly study routine
-   - Study timer and session tracking
-   - Performance charts
-   - Profile management
-   - Settings and themes
-   - Import / Export
-   - LocalStorage persistence
+   LOKSEWA TAYARI — COMPLETE DASHBOARD SCRIPT
+   Version: 4.2
+   Settings Dropdown Integration + Stability Improvements
 ========================================================= */
 
 
@@ -24,18 +13,8 @@
 ========================================================= */
 
 const STORAGE_KEY = "loksewa_tayari_dashboard_v1";
-
-const DEFAULT_PROFILE_IMAGE = "assets/images/sajankhadka.jpg";
-
-const DAYS = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday"
-];
+const TIMER_KEY = "loksewa_tayari_timer_v1";
+const SETTINGS_KEY = "loksewa_tayari_settings_v1";
 
 const NRB_CHAPTERS = [
     "Accounting (लेखा)",
@@ -48,281 +27,122 @@ const NRB_CHAPTERS = [
 ];
 
 const NAYAB_CHAPTERS = [
-    "Constitutional System (संवैधानिक व्यवस्था)",
-    "Public Administration (सार्वजनिक प्रशासन)",
-    "Governance System (शासन प्रणाली)",
-    "Public Management (सार्वजनिक व्यवस्थापन)",
-    "General Knowledge (सामान्य ज्ञान)",
-    "IQ and General Mathematics (बौद्धिक परीक्षण तथा गणित)"
+    "नेपालको भौगोलिक, सामाजिक र आर्थिक अवस्था",
+    "संवैधानिक व्यवस्था र सरकार",
+    "सार्वजनिक सेवा सञ्चालन एवं व्यवस्थापन",
+    "कार्यालय सञ्चालन / सङ्गठनात्मक व्यवहार",
+    "प्रशासन तथा व्यवस्थापन",
+    "सार्वजनिक सेवा व्यवस्थापनसम्बन्धी कानुनी व्यवस्था"
 ];
 
-const DEFAULT_ACTIVITIES = [
-    {
-        id: "morning-revision",
-        name: "Morning Revision"
-    },
-    {
-        id: "nrb-preparation",
-        name: "NRB Preparation"
-    },
-    {
-        id: "mathematics-practice",
-        name: "Mathematics / IQ Practice"
-    },
-    {
-        id: "nayab-subba",
-        name: "Nayab Subba Preparation"
-    },
-    {
-        id: "current-affairs",
-        name: "Current Affairs"
-    },
-    {
-        id: "evening-revision",
-        name: "Evening Revision"
-    }
+const DAYS = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
 ];
 
-const DEFAULT_SETTINGS = {
-    theme: "light",
-    accentColor: "#5479ed",
-    fontSize: "medium",
-    animations: true,
-    notifications: false,
-    dailyGoal: 8,
-    defaultSubject: "NRB Assistant"
-};
+const $ = id => document.getElementById(id);
 
 
 /* =========================================================
-   2. DOM HELPERS
+   2. ANIMATION INTEGRATION
 ========================================================= */
 
-const $ = (id) => document.getElementById(id);
+function runDashboardAnimation(method, ...args) {
+    const animations = window.DashboardAnimations;
 
-const getAll = (selector) => {
-    return Array.from(document.querySelectorAll(selector));
-};
-
-function safeText(element, value) {
-    if (element) {
-        element.textContent = value;
+    if (
+        animations &&
+        typeof animations[method] === "function"
+    ) {
+        try {
+            animations[method](...args);
+        } catch (error) {
+            console.warn(
+                `Dashboard animation "${method}" failed:`,
+                error
+            );
+        }
     }
-}
-
-function showModal(modal) {
-    if (!modal) return;
-
-    modal.style.display = "flex";
-    modal.classList.add("active");
-    modal.setAttribute("aria-hidden", "false");
-}
-
-function hideModal(modal) {
-    if (!modal) return;
-
-    modal.classList.remove("active");
-    modal.style.display = "none";
-    modal.setAttribute("aria-hidden", "true");
-}
-
-function closeAllModals() {
-    getAll(".modal").forEach(hideModal);
-}
-
-function notify(message) {
-    let toast = $("dashboardToast");
-
-    if (!toast) {
-        toast = document.createElement("div");
-        toast.id = "dashboardToast";
-
-        Object.assign(toast.style, {
-            position: "fixed",
-            bottom: "25px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            background: "#202938",
-            color: "#ffffff",
-            padding: "12px 20px",
-            borderRadius: "10px",
-            fontSize: "14px",
-            fontWeight: "600",
-            zIndex: "99999",
-            boxShadow: "0 5px 20px rgba(0,0,0,.2)",
-            opacity: "0",
-            transition: "opacity .2s ease",
-            pointerEvents: "none",
-            maxWidth: "90%",
-            textAlign: "center"
-        });
-
-        document.body.appendChild(toast);
-    }
-
-    toast.textContent = message;
-    toast.style.opacity = "1";
-
-    clearTimeout(notify.timeout);
-
-    notify.timeout = setTimeout(() => {
-        toast.style.opacity = "0";
-    }, 2500);
 }
 
 
 /* =========================================================
-   3. DEFAULT DATA
+   3. ID GENERATOR
 ========================================================= */
 
-function createDefaultRoutine() {
-    const routine = {};
+function createId() {
+    if (
+        window.crypto &&
+        typeof window.crypto.randomUUID === "function"
+    ) {
+        return window.crypto.randomUUID();
+    }
 
-    DEFAULT_ACTIVITIES.forEach(activity => {
-        routine[activity.id] = Array(7).fill(false);
-    });
-
-    return routine;
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
+
+
+/* =========================================================
+   4. DEFAULT ROUTINE
+========================================================= */
+
+function createDefaultActivities() {
+    const routine = [
+        "05:00–05:30 | Wake up / Fresh",
+        "05:30–07:30 | Mathematics / IQ / GK",
+        "07:30–07:45 | Break",
+        "07:45–09:45 | Banking",
+        "09:45–10:45 | Cooking / Breakfast",
+        "10:45–11:00 | Break",
+        "11:00–13:00 | Banking",
+        "13:00–13:15 | Break",
+        "13:15–15:15 | Nayab Subba",
+        "15:15–16:15 | Rest",
+        "16:15–18:15 | Nayab Subba",
+        "18:15–18:30 | Break",
+        "18:30–20:30 | Banking",
+        "20:30–21:30 | Cooking / Dinner",
+        "21:30–21:45 | Break",
+        "21:45–22:00 | Revision / Sleep preparation"
+    ];
+
+    return routine.map(name => ({
+        id: createId(),
+        name,
+        days: Array(7).fill(false)
+    }));
+}
+
+
+/* =========================================================
+   5. DEFAULT DASHBOARD DATA
+========================================================= */
 
 function createDefaultData() {
     return {
-        version: 5,
-
         studentName: "Sajan Khadka",
-
-        profileImage: DEFAULT_PROFILE_IMAGE,
-
-        profileEmail: "",
-
-        examGoal: "NRB Assistant Level 4",
+        studentEmail: "",
+        examTarget: "NRB",
+        personalGoal: "",
+        profileImage: "",
 
         nrb: Array(NRB_CHAPTERS.length).fill(false),
-
         nayab: Array(NAYAB_CHAPTERS.length).fill(false),
 
-        activities: DEFAULT_ACTIVITIES.map(activity => ({
-            ...activity
-        })),
+        activities: createDefaultActivities(),
 
-        routine: createDefaultRoutine(),
-
-        studySessions: [],
-
-        settings: {
-            ...DEFAULT_SETTINGS
-        }
+        studySessions: []
     };
 }
 
 
 /* =========================================================
-   4. DATA NORMALIZATION
-========================================================= */
-
-function normalizeData(data) {
-    const defaults = createDefaultData();
-
-    if (!data || typeof data !== "object") {
-        return defaults;
-    }
-
-    const normalized = {
-        ...defaults,
-        ...data
-    };
-
-    normalized.studentName =
-        typeof data.studentName === "string" && data.studentName.trim()
-            ? data.studentName.trim()
-            : defaults.studentName;
-
-    normalized.profileImage =
-        typeof data.profileImage === "string"
-            ? data.profileImage
-            : DEFAULT_PROFILE_IMAGE;
-
-    normalized.profileEmail =
-        typeof data.profileEmail === "string"
-            ? data.profileEmail
-            : "";
-
-    normalized.examGoal =
-        typeof data.examGoal === "string"
-            ? data.examGoal
-            : defaults.examGoal;
-
-    normalized.nrb = Array.from(
-        { length: NRB_CHAPTERS.length },
-        (_, index) => Boolean(data.nrb?.[index])
-    );
-
-    normalized.nayab = Array.from(
-        { length: NAYAB_CHAPTERS.length },
-        (_, index) => Boolean(data.nayab?.[index])
-    );
-
-    normalized.activities = Array.isArray(data.activities)
-        ? data.activities
-            .filter(activity =>
-                activity &&
-                typeof activity.id === "string" &&
-                typeof activity.name === "string"
-            )
-            .map(activity => ({
-                id: activity.id,
-                name: activity.name
-            }))
-        : defaults.activities.map(activity => ({ ...activity }));
-
-    if (normalized.activities.length === 0) {
-        normalized.activities = defaults.activities.map(activity => ({
-            ...activity
-        }));
-    }
-
-    normalized.routine =
-        data.routine && typeof data.routine === "object"
-            ? data.routine
-            : {};
-
-    normalized.activities.forEach(activity => {
-        const existing = normalized.routine[activity.id];
-
-        normalized.routine[activity.id] = Array.from(
-            { length: 7 },
-            (_, index) => Boolean(existing?.[index])
-        );
-    });
-
-    normalized.studySessions = Array.isArray(data.studySessions)
-        ? data.studySessions.filter(session =>
-            session &&
-            typeof session.date === "string" &&
-            Number.isFinite(Number(session.seconds))
-        ).map(session => ({
-            date: session.date,
-            subject: String(session.subject || "General Study"),
-            seconds: Math.max(0, Number(session.seconds)),
-            createdAt: session.createdAt || session.date
-        }))
-        : [];
-
-    normalized.settings = {
-        ...DEFAULT_SETTINGS,
-        ...(data.settings || {})
-    };
-
-    if (data.dailyGoal && !data.settings?.dailyGoal) {
-        normalized.settings.dailyGoal = Number(data.dailyGoal) || 8;
-    }
-
-    return normalized;
-}
-
-
-/* =========================================================
-   5. LOAD AND SAVE DATA
+   6. DATA VALIDATION AND MIGRATION
 ========================================================= */
 
 function loadData() {
@@ -333,15 +153,137 @@ function loadData() {
             return createDefaultData();
         }
 
-        return normalizeData(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+
+        if (
+            !parsed ||
+            typeof parsed !== "object" ||
+            Array.isArray(parsed)
+        ) {
+            return createDefaultData();
+        }
+
+        const defaults = createDefaultData();
+
+        const data = {
+            ...defaults,
+            ...parsed
+        };
+
+        // NRB progress
+        data.nrb = Array.from(
+            { length: NRB_CHAPTERS.length },
+            (_, index) => Boolean(parsed.nrb?.[index])
+        );
+
+        // Nayab Subba migration
+        if (
+            Array.isArray(parsed.nayab) &&
+            parsed.nayab.length === 2
+        ) {
+            data.nayab = [
+                false,
+                Boolean(parsed.nayab[0]),
+                false,
+                false,
+                false,
+                false
+            ];
+        } else {
+            data.nayab = Array.from(
+                { length: NAYAB_CHAPTERS.length },
+                (_, index) => Boolean(parsed.nayab?.[index])
+            );
+        }
+
+        // Routine migration
+        if (
+            !Array.isArray(parsed.activities) ||
+            parsed.activities.length === 0
+        ) {
+            data.activities = defaults.activities;
+        } else {
+            data.activities = parsed.activities
+                .filter(activity =>
+                    activity &&
+                    typeof activity === "object" &&
+                    !Array.isArray(activity)
+                )
+                .map(activity => ({
+                    id:
+                        typeof activity.id === "string" && activity.id
+                            ? activity.id
+                            : createId(),
+
+                    name:
+                        typeof activity.name === "string" &&
+                        activity.name.trim()
+                            ? activity.name.trim()
+                            : "Study Activity",
+
+                    days: Array.from(
+                        { length: 7 },
+                        (_, index) => Boolean(activity.days?.[index])
+                    )
+                }));
+
+            if (data.activities.length === 0) {
+                data.activities = defaults.activities;
+            }
+        }
+
+        // Study sessions
+        data.studySessions = Array.isArray(parsed.studySessions)
+            ? parsed.studySessions
+                .filter(session => {
+                    if (
+                        !session ||
+                        typeof session.date !== "string" ||
+                        !/^\d{4}-\d{2}-\d{2}$/.test(session.date)
+                    ) {
+                        return false;
+                    }
+
+                    const hours = Number(session.hours);
+
+                    return Number.isFinite(hours) && hours > 0;
+                })
+                .map(session => ({
+                    ...session,
+                    hours: Number(session.hours)
+                }))
+            : [];
+
+        // Profile name
+        if (
+            typeof data.studentName !== "string" ||
+            !data.studentName.trim() ||
+            data.studentName === "Student Name"
+        ) {
+            data.studentName = "Sajan Khadka";
+        } else {
+            data.studentName = data.studentName.trim();
+        }
+
+        // Profile image
+        if (typeof data.profileImage !== "string") {
+            data.profileImage = "";
+        }
+
+        return data;
 
     } catch (error) {
-        console.error("Could not load dashboard data:", error);
+        console.error("Unable to load dashboard data:", error);
         return createDefaultData();
     }
 }
 
 let dashboardData = loadData();
+
+
+/* =========================================================
+   7. SAVE DASHBOARD DATA
+========================================================= */
 
 function saveData() {
     try {
@@ -353,9 +295,11 @@ function saveData() {
         return true;
 
     } catch (error) {
-        console.error("Could not save dashboard data:", error);
+        console.error("Unable to save dashboard data:", error);
 
-        notify("Unable to save data. Browser storage may be full.");
+        alert(
+            "Unable to save data. Browser storage may be full or unavailable."
+        );
 
         return false;
     }
@@ -363,10 +307,567 @@ function saveData() {
 
 
 /* =========================================================
-   6. DATE AND TIME HELPERS
+   8. ELEMENT SELECTORS
 ========================================================= */
 
-function getLocalDateKey(date = new Date()) {
+const greeting = $("greeting");
+const currentDate = $("currentDate");
+const currentTime = $("currentTime");
+
+const profileInput = $("profileInput");
+const profilePreview = $("profilePreview");
+const profileInitial = $("profileInitial");
+const studentName = $("studentName");
+
+const dropdown = $("dropdown");
+const moreBtn = $("moreBtn");
+
+const nrbChapterList = $("nrbChapterList");
+const nayabChapterList = $("nayabChapterList");
+
+const routineBody = $("routineBody");
+
+const activityModal = $("activityModal");
+const activityForm = $("activityForm");
+
+
+/* =========================================================
+   9. DATE AND TIME
+========================================================= */
+
+function updateDateTime() {
+    const now = new Date();
+    const hour = now.getHours();
+
+    if (greeting) {
+        let greetingText = "Good Night";
+
+        if (hour < 12) {
+            greetingText = "Good Morning";
+        } else if (hour < 17) {
+            greetingText = "Good Afternoon";
+        } else if (hour < 21) {
+            greetingText = "Good Evening";
+        }
+
+        greeting.textContent =
+            `${greetingText}, ${dashboardData.studentName}!`;
+    }
+
+    if (currentDate) {
+        currentDate.textContent = now.toLocaleDateString(
+            "en-US",
+            {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+    }
+
+    if (currentTime) {
+        currentTime.textContent = now.toLocaleTimeString(
+            "en-US",
+            {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }
+        );
+    }
+}
+
+updateDateTime();
+
+setInterval(updateDateTime, 1000);
+
+
+/* =========================================================
+   10. PROFILE
+========================================================= */
+
+function renderProfile() {
+    if (studentName) {
+        studentName.textContent = dashboardData.studentName;
+    }
+
+    if (profileInitial) {
+        profileInitial.textContent = dashboardData.studentName
+            .split(" ")
+            .filter(Boolean)
+            .map(word => word[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+    }
+
+    if (dashboardData.profileImage && profilePreview) {
+        profilePreview.src = dashboardData.profileImage;
+        profilePreview.style.display = "block";
+
+        if (profileInitial) {
+            profileInitial.style.display = "none";
+        }
+
+        return;
+    }
+
+    if (profilePreview) {
+        const defaultImage = profilePreview.getAttribute("src");
+
+        if (defaultImage) {
+            profilePreview.style.display = "block";
+
+            if (profileInitial) {
+                profileInitial.style.display = "none";
+            }
+        } else {
+            profilePreview.style.display = "none";
+
+            if (profileInitial) {
+                profileInitial.style.display = "block";
+            }
+        }
+    }
+}
+
+if (profileInput) {
+    profileInput.addEventListener("change", event => {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            profileInput.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert("Please select an image smaller than 2 MB.");
+            profileInput.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            const previousImage = dashboardData.profileImage;
+
+            dashboardData.profileImage = reader.result;
+
+            if (saveData()) {
+                renderProfile();
+
+                runDashboardAnimation(
+                    "animateElement",
+                    profilePreview
+                );
+            } else {
+                dashboardData.profileImage = previousImage;
+            }
+
+            profileInput.value = "";
+        };
+
+        reader.onerror = () => {
+            alert("Unable to read the selected image.");
+            profileInput.value = "";
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
+
+/* =========================================================
+   11. SYLLABUS TRACKING
+========================================================= */
+
+let nrbChart = null;
+let nayabChart = null;
+
+function getCompletedCount(subject) {
+    const progress = dashboardData[subject];
+
+    if (!Array.isArray(progress)) return 0;
+
+    return progress.filter(Boolean).length;
+}
+
+function getChapterNames(subject) {
+    return subject === "nrb"
+        ? NRB_CHAPTERS
+        : NAYAB_CHAPTERS;
+}
+
+function renderChapterList(subject, container) {
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const chapters = getChapterNames(subject);
+
+    dashboardData[subject].forEach((completed, index) => {
+        const item = document.createElement("div");
+
+        item.className = "chapter-item";
+
+        const dot = document.createElement("span");
+        dot.className = "chapter-dot";
+
+        dot.style.background = completed
+            ? (subject === "nrb" ? "#5479ed" : "#16a67a")
+            : "#e9edf3";
+
+        const name = document.createElement("span");
+        name.className = "chapter-name";
+        name.textContent = chapters[index];
+
+        const status = document.createElement("strong");
+        status.textContent = completed ? "Done" : "Pending";
+
+        item.append(dot, name, status);
+
+        item.style.cursor = "pointer";
+        item.title = "Click to change completion status";
+
+        item.setAttribute("role", "button");
+        item.setAttribute("tabindex", "0");
+        item.setAttribute("aria-pressed", String(completed));
+
+        function toggleChapter() {
+            const previousValue = dashboardData[subject][index];
+
+            dashboardData[subject][index] = !previousValue;
+
+            if (!saveData()) {
+                dashboardData[subject][index] = previousValue;
+                return;
+            }
+
+            renderSyllabus();
+            updateDashboard();
+        }
+
+        item.addEventListener("click", toggleChapter);
+
+        item.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleChapter();
+            }
+        });
+
+        container.appendChild(item);
+    });
+}
+
+function createDonutChart(canvasId, subject, color) {
+    const canvas = $(canvasId);
+
+    if (!canvas || typeof Chart === "undefined") return;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) return;
+
+    const completed = getCompletedCount(subject);
+    const total = dashboardData[subject].length;
+    const pending = total - completed;
+
+    const oldChart = subject === "nrb"
+        ? nrbChart
+        : nayabChart;
+
+    if (oldChart) {
+        oldChart.destroy();
+    }
+
+    try {
+        const chart = new Chart(context, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Completed", "Pending"],
+
+                datasets: [{
+                    data: [completed, pending],
+
+                    backgroundColor: [
+                        color,
+                        "#e9edf3"
+                    ],
+
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "72%",
+
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 900
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                `${context.label}: ${context.raw} chapters`
+                        }
+                    }
+                }
+            }
+        });
+
+        if (subject === "nrb") {
+            nrbChart = chart;
+        } else {
+            nayabChart = chart;
+        }
+
+    } catch (error) {
+        console.error("Unable to create syllabus chart:", error);
+    }
+}
+
+function renderSyllabus() {
+    const nrb = getCompletedCount("nrb");
+    const nayab = getCompletedCount("nayab");
+
+    const nrbTotal = NRB_CHAPTERS.length;
+    const nayabTotal = NAYAB_CHAPTERS.length;
+
+    const nrbPercent = Math.round((nrb / nrbTotal) * 100);
+    const nayabPercent = Math.round((nayab / nayabTotal) * 100);
+
+    if ($("nrbCount")) {
+        $("nrbCount").textContent = `${nrb}/${nrbTotal}`;
+    }
+
+    if ($("nayabCount")) {
+        $("nayabCount").textContent = `${nayab}/${nayabTotal}`;
+    }
+
+    if ($("nrbPercent")) {
+        $("nrbPercent").textContent = `${nrbPercent}%`;
+    }
+
+    if ($("nayabPercent")) {
+        $("nayabPercent").textContent = `${nayabPercent}%`;
+    }
+
+    renderChapterList("nrb", nrbChapterList);
+    renderChapterList("nayab", nayabChapterList);
+
+    createDonutChart("nrbChart", "nrb", "#5479ed");
+    createDonutChart("nayabChart", "nayab", "#16a67a");
+}
+
+
+/* =========================================================
+   12. WEEKLY ROUTINE TABLE
+========================================================= */
+
+function updateRoutineTableHeader() {
+    const table = routineBody?.closest("table");
+
+    if (!table) return;
+
+    let thead = table.querySelector("thead");
+
+    if (!thead) {
+        thead = document.createElement("thead");
+        table.insertBefore(thead, table.firstChild);
+    }
+
+    const headerRow = document.createElement("tr");
+
+    const dayHeader = document.createElement("th");
+    dayHeader.textContent = "Day";
+
+    headerRow.appendChild(dayHeader);
+
+    dashboardData.activities.forEach(activity => {
+        const th = document.createElement("th");
+        th.textContent = activity.name;
+        headerRow.appendChild(th);
+    });
+
+    thead.innerHTML = "";
+    thead.appendChild(headerRow);
+}
+
+function renderRoutine() {
+    if (!routineBody) return;
+
+    routineBody.innerHTML = "";
+
+    updateRoutineTableHeader();
+
+    if (dashboardData.activities.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 1;
+        cell.textContent = "No activities added yet.";
+        cell.style.textAlign = "center";
+        cell.style.padding = "25px";
+
+        row.appendChild(cell);
+        routineBody.appendChild(row);
+
+        return;
+    }
+
+    DAYS.forEach((day, dayIndex) => {
+        const row = document.createElement("tr");
+
+        const dayCell = document.createElement("td");
+        dayCell.className = "activity-name";
+        dayCell.textContent = day;
+
+        row.appendChild(dayCell);
+
+        dashboardData.activities.forEach((activity, activityIndex) => {
+            const cell = document.createElement("td");
+            const button = document.createElement("button");
+
+            button.className = "routine-check";
+            button.type = "button";
+
+            const completed = Boolean(activity.days[dayIndex]);
+
+            button.textContent = completed ? "✓" : "";
+
+            if (completed) {
+                button.classList.add("checked");
+            }
+
+            button.setAttribute(
+                "aria-label",
+                `${day} - ${activity.name}`
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(completed)
+            );
+
+            button.title = `${day}: ${activity.name}`;
+
+            button.addEventListener("click", () => {
+                const previousValue =
+                    dashboardData.activities[activityIndex].days[dayIndex];
+
+                dashboardData.activities[activityIndex].days[dayIndex] =
+                    !previousValue;
+
+                if (!saveData()) {
+                    dashboardData.activities[activityIndex].days[dayIndex] =
+                        previousValue;
+
+                    return;
+                }
+
+                renderRoutine();
+                updateDashboard();
+            });
+
+            cell.appendChild(button);
+            row.appendChild(cell);
+        });
+
+        routineBody.appendChild(row);
+    });
+}
+
+
+/* =========================================================
+   13. ADD ROUTINE ACTIVITY
+========================================================= */
+
+if ($("addRoutineBtn") && activityModal) {
+    $("addRoutineBtn").addEventListener("click", () => {
+        activityModal.classList.add("show");
+        $("activityName")?.focus();
+    });
+}
+
+if ($("closeModal") && activityModal) {
+    $("closeModal").addEventListener("click", () => {
+        activityModal.classList.remove("show");
+    });
+}
+
+if (activityModal) {
+    activityModal.addEventListener("click", event => {
+        if (event.target === activityModal) {
+            activityModal.classList.remove("show");
+        }
+    });
+}
+
+if (activityForm) {
+    activityForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const name = $("activityName")?.value.trim();
+
+        if (!name) {
+            alert("Please enter an activity name.");
+            return;
+        }
+
+        const alreadyExists = dashboardData.activities.some(
+            activity =>
+                activity.name.toLowerCase() === name.toLowerCase()
+        );
+
+        if (alreadyExists) {
+            alert("This activity already exists.");
+            return;
+        }
+
+        const newActivity = {
+            id: createId(),
+            name,
+            days: Array(7).fill(false)
+        };
+
+        dashboardData.activities.push(newActivity);
+
+        if (!saveData()) {
+            dashboardData.activities.pop();
+            return;
+        }
+
+        renderRoutine();
+        updateDashboard();
+
+        activityForm.reset();
+        activityModal.classList.remove("show");
+    });
+}
+
+
+/* =========================================================
+   14. DATE HELPERS
+========================================================= */
+
+function formatLocalDate(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
@@ -374,23 +875,210 @@ function getLocalDateKey(date = new Date()) {
     return `${year}-${month}-${day}`;
 }
 
-function getStartOfWeek(date = new Date()) {
-    const start = new Date(date);
+function getWeekDates(referenceDate = new Date()) {
+    const sunday = new Date(referenceDate);
 
-    start.setHours(0, 0, 0, 0);
-    start.setDate(start.getDate() - start.getDay());
+    sunday.setDate(
+        referenceDate.getDate() - referenceDate.getDay()
+    );
 
-    return start;
+    sunday.setHours(0, 0, 0, 0);
+
+    return Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(sunday);
+        date.setDate(sunday.getDate() + index);
+
+        return date;
+    });
 }
 
-function formatHours(seconds) {
-    return (seconds / 3600).toFixed(1);
+
+/* =========================================================
+   15. STUDY SESSION CALCULATIONS
+========================================================= */
+
+function getTotalStudyHours() {
+    return dashboardData.studySessions.reduce(
+        (total, session) =>
+            total + Number(session.hours || 0),
+        0
+    );
 }
 
-function formatDuration(seconds) {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
+function getHoursForDate(date) {
+    return dashboardData.studySessions
+        .filter(session => session.date === date)
+        .reduce(
+            (total, session) =>
+                total + Number(session.hours || 0),
+            0
+        );
+}
+
+function getWeeklyHours(referenceDate = new Date()) {
+    const dates = getWeekDates(referenceDate);
+
+    const start = formatLocalDate(dates[0]);
+    const end = formatLocalDate(dates[6]);
+
+    return dashboardData.studySessions
+        .filter(session =>
+            session.date >= start &&
+            session.date <= end
+        )
+        .reduce(
+            (total, session) =>
+                total + Number(session.hours || 0),
+            0
+        );
+}
+
+function renderStudyStats() {
+    const today = formatLocalDate(new Date());
+
+    const todayHours = getHoursForDate(today);
+    const weeklyHours = getWeeklyHours();
+    const totalHours = getTotalStudyHours();
+
+    if ($("todayHours")) {
+        $("todayHours").textContent =
+            `${todayHours.toFixed(1)} hrs`;
+    }
+
+    if ($("weeklyHours")) {
+        $("weeklyHours").textContent =
+            `${weeklyHours.toFixed(1)} hrs`;
+    }
+
+    if ($("totalStudyHours")) {
+        $("totalStudyHours").textContent =
+            `${totalHours.toFixed(1)} hrs`;
+    }
+}
+
+
+/* =========================================================
+   16. STUDY TIMER
+========================================================= */
+
+const timerDisplay = $("timerDisplay");
+const timerStatus = $("timerStatus");
+const timerSubject = $("timerSubject");
+
+const startTimerBtn = $("startTimerBtn");
+const pauseTimerBtn = $("pauseTimerBtn");
+const stopTimerBtn = $("stopTimerBtn");
+
+let timerInterval = null;
+
+let timerState = {
+    elapsedSeconds: 0,
+    startedAt: null,
+    currentSubject: "NRB",
+    isRunning: false
+};
+
+function loadTimerState() {
+    try {
+        const saved = localStorage.getItem(TIMER_KEY);
+
+        if (!saved) return;
+
+        const parsed = JSON.parse(saved);
+
+        if (!parsed || typeof parsed !== "object") {
+            localStorage.removeItem(TIMER_KEY);
+            return;
+        }
+
+        const elapsed = Number(parsed.elapsedSeconds);
+
+        timerState.elapsedSeconds =
+            Number.isFinite(elapsed) && elapsed >= 0
+                ? Math.floor(elapsed)
+                : 0;
+
+        const validSubjects = ["NRB", "Nayab Subba"];
+
+        timerState.currentSubject =
+            validSubjects.includes(parsed.currentSubject)
+                ? parsed.currentSubject
+                : "NRB";
+
+        timerState.isRunning = Boolean(parsed.isRunning);
+
+        timerState.startedAt = parsed.startedAt
+            ? Number(parsed.startedAt)
+            : null;
+
+        if (
+            timerState.isRunning &&
+            (
+                !Number.isFinite(timerState.startedAt) ||
+                timerState.startedAt <= 0
+            )
+        ) {
+            timerState.isRunning = false;
+            timerState.startedAt = null;
+        }
+
+    } catch (error) {
+        console.error("Timer state loading failed:", error);
+
+        timerState = {
+            elapsedSeconds: 0,
+            startedAt: null,
+            currentSubject: "NRB",
+            isRunning: false
+        };
+
+        try {
+            localStorage.removeItem(TIMER_KEY);
+        } catch (removeError) {
+            console.warn("Unable to clear invalid timer state.");
+        }
+    }
+}
+
+function saveTimerState() {
+    try {
+        localStorage.setItem(
+            TIMER_KEY,
+            JSON.stringify(timerState)
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error("Timer state saving failed:", error);
+        return false;
+    }
+}
+
+function getTimerSeconds() {
+    let seconds = timerState.elapsedSeconds;
+
+    if (
+        timerState.isRunning &&
+        timerState.startedAt
+    ) {
+        seconds += Math.max(
+            0,
+            Math.floor(
+                (Date.now() - timerState.startedAt) / 1000
+            )
+        );
+    }
+
+    return Math.max(0, Math.floor(seconds));
+}
+
+function formatTimer(seconds) {
+    const safeSeconds = Math.max(0, Math.floor(seconds));
+
+    const hours = Math.floor(safeSeconds / 3600);
+    const minutes = Math.floor((safeSeconds % 3600) / 60);
+    const remainingSeconds = safeSeconds % 60;
 
     return [
         String(hours).padStart(2, "0"),
@@ -399,554 +1087,280 @@ function formatDuration(seconds) {
     ].join(":");
 }
 
-function getTotalStudySeconds() {
-    return dashboardData.studySessions.reduce(
-        (total, session) => total + session.seconds,
-        0
-    );
+function updateTimerDisplay() {
+    if (!timerDisplay) return;
+
+    timerDisplay.textContent =
+        formatTimer(getTimerSeconds());
 }
 
-function getTodayStudySeconds() {
-    const today = getLocalDateKey();
+function updateTimerButtons() {
+    if (startTimerBtn) {
+        startTimerBtn.disabled = timerState.isRunning;
+    }
 
-    return dashboardData.studySessions
-        .filter(session => session.date === today)
-        .reduce((total, session) => total + session.seconds, 0);
+    if (pauseTimerBtn) {
+        pauseTimerBtn.disabled = !timerState.isRunning;
+    }
+
+    if (stopTimerBtn) {
+        stopTimerBtn.disabled = getTimerSeconds() === 0;
+    }
+
+    if (timerSubject) {
+        timerSubject.disabled =
+            timerState.isRunning ||
+            timerState.elapsedSeconds > 0;
+    }
 }
 
-function getWeeklyStudySeconds() {
-    const start = getStartOfWeek();
-    const end = new Date(start);
+function updateTimerStatus() {
+    if (!timerStatus) return;
 
-    end.setDate(end.getDate() + 7);
+    if (timerState.isRunning) {
+        timerStatus.textContent = "● Studying in progress";
 
-    return dashboardData.studySessions
-        .filter(session => {
-            const date = new Date(session.date + "T00:00:00");
+    } else if (timerState.elapsedSeconds > 0) {
+        timerStatus.textContent =
+            "Paused — press Start to continue";
 
-            return date >= start && date < end;
-        })
-        .reduce((total, session) => total + session.seconds, 0);
+    } else {
+        timerStatus.textContent = "Ready to focus";
+    }
+
+    runDashboardAnimation("updateTimerAnimation");
 }
 
+function saveStudySegment(seconds) {
+    if (seconds < 1) {
+        return true;
+    }
 
-/* =========================================================
-   7. GREETING, DATE AND CLOCK
-========================================================= */
-
-function updateDateTime() {
     const now = new Date();
-    const hour = now.getHours();
 
-    let greeting = "Good Evening";
+    const session = {
+        id: createId(),
+        date: formatLocalDate(now),
+        subject: timerState.currentSubject,
+        hours: Number((seconds / 3600).toFixed(6)),
+        createdAt: now.toISOString()
+    };
 
-    if (hour < 12) {
-        greeting = "Good Morning";
-    } else if (hour < 17) {
-        greeting = "Good Afternoon";
+    dashboardData.studySessions.push(session);
+
+    if (!saveData()) {
+        dashboardData.studySessions.pop();
+        return false;
     }
 
-    safeText($("greeting"), greeting);
-
-    safeText(
-        $("currentDate"),
-        now.toLocaleDateString("en-NP", {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        })
-    );
-
-    safeText(
-        $("currentTime"),
-        now.toLocaleTimeString("en-NP", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-        })
-    );
-
-    safeText($("footerYear"), now.getFullYear());
-    safeText($("aboutYear"), now.getFullYear());
+    return true;
 }
 
+function startStudyTimer() {
+    if (timerState.isRunning) return;
 
-/* =========================================================
-   8. PROFILE DISPLAY
-========================================================= */
+    const previousState = { ...timerState };
 
-function renderProfile() {
-    const name = dashboardData.studentName || "Student";
-
-    safeText($("studentName"), name);
-
-    const imageElements = [
-        $("profilePreview"),
-        $("profileModalPreview")
-    ].filter(Boolean);
-
-    imageElements.forEach(image => {
-        image.onerror = function () {
-            this.onerror = null;
-            this.src = DEFAULT_PROFILE_IMAGE;
-
-            if (this.id === "profilePreview") {
-                const initial = $("profileInitial");
-
-                if (initial) {
-                    initial.style.display = "flex";
-                    initial.textContent = name.charAt(0).toUpperCase();
-                }
-            }
-        };
-
-        image.src = dashboardData.profileImage || DEFAULT_PROFILE_IMAGE;
-    });
-
-    const initial = $("profileInitial");
-
-    if (initial) {
-        initial.textContent = name.charAt(0).toUpperCase();
-        initial.style.display = "none";
+    if (timerState.elapsedSeconds === 0) {
+        timerState.currentSubject =
+            timerSubject?.value || "NRB";
     }
 
-    if ($("profileNameInput")) {
-        $("profileNameInput").value = name;
+    timerState.startedAt = Date.now();
+    timerState.isRunning = true;
+
+    if (!saveTimerState()) {
+        timerState = previousState;
+
+        alert("Unable to save timer state. Please try again.");
+        return;
     }
 
-    if ($("profileEmailInput")) {
-        $("profileEmailInput").value = dashboardData.profileEmail || "";
+    updateTimerStatus();
+    updateTimerButtons();
+    updateTimerDisplay();
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
     }
 
-    if ($("profileExamInput")) {
-        $("profileExamInput").value = dashboardData.examGoal || "";
-    }
-
-    if ($("profileGoalInput")) {
-        $("profileGoalInput").value =
-            dashboardData.settings.dailyGoal || 8;
-    }
+    timerInterval = setInterval(() => {
+        updateTimerDisplay();
+        saveTimerState();
+    }, 1000);
 }
 
+function pauseStudyTimer() {
+    if (!timerState.isRunning) return;
 
-/* =========================================================
-   9. CHAPTER TRACKING
-========================================================= */
+    const segmentSeconds = Math.max(
+        0,
+        Math.floor(
+            (Date.now() - timerState.startedAt) / 1000
+        )
+    );
 
-let nrbChartInstance = null;
-let nayabChartInstance = null;
-
-function renderChapterList(container, chapters, progress, type) {
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    chapters.forEach((chapter, index) => {
-        const completed = Boolean(progress[index]);
-
-        const item = document.createElement("div");
-
-        item.className = `chapter-item ${completed ? "completed" : ""}`;
-
-        item.dataset.type = type;
-        item.dataset.index = index;
-
-        item.setAttribute("role", "button");
-        item.setAttribute("tabindex", "0");
-        item.setAttribute(
-            "aria-pressed",
-            completed ? "true" : "false"
+    if (!saveStudySegment(segmentSeconds)) {
+        alert(
+            "The study session could not be saved. The timer is still running."
         );
 
-        const name = document.createElement("span");
-        name.className = "chapter-name";
-        name.textContent = chapter;
-
-        const status = document.createElement("span");
-        status.className = "chapter-status";
-        status.textContent = completed ? "✓" : "○";
-
-        item.append(name, status);
-
-        container.appendChild(item);
-    });
-}
-
-function createDonutChart(canvasId, completed, total, existingChart) {
-    const canvas = $(canvasId);
-
-    if (!canvas || typeof Chart === "undefined") {
-        return existingChart;
-    }
-
-    if (existingChart) {
-        existingChart.destroy();
-    }
-
-    const remaining = Math.max(0, total - completed);
-
-    return new Chart(canvas, {
-        type: "doughnut",
-
-        data: {
-            labels: ["Completed", "Remaining"],
-
-            datasets: [{
-                data: [completed, remaining],
-
-                backgroundColor: [
-                    "#5479ed",
-                    "#e8edf5"
-                ],
-
-                borderWidth: 0,
-                hoverOffset: 5
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            cutout: "72%",
-
-            plugins: {
-                legend: {
-                    display: false
-                },
-
-                tooltip: {
-                    enabled: true
-                }
-            }
-        }
-    });
-}
-
-function renderChapters() {
-    const nrbCompleted = dashboardData.nrb.filter(Boolean).length;
-    const nayabCompleted = dashboardData.nayab.filter(Boolean).length;
-
-    const nrbTotal = NRB_CHAPTERS.length;
-    const nayabTotal = NAYAB_CHAPTERS.length;
-
-    const nrbPercent = Math.round(
-        (nrbCompleted / nrbTotal) * 100
-    );
-
-    const nayabPercent = Math.round(
-        (nayabCompleted / nayabTotal) * 100
-    );
-
-    safeText(
-        $("nrbCount"),
-        `${nrbCompleted}/${nrbTotal}`
-    );
-
-    safeText(
-        $("nrbPercent"),
-        `${nrbPercent}%`
-    );
-
-    safeText(
-        $("nayabCount"),
-        `${nayabCompleted}/${nayabTotal}`
-    );
-
-    safeText(
-        $("nayabPercent"),
-        `${nayabPercent}%`
-    );
-
-    renderChapterList(
-        $("nrbChapterList"),
-        NRB_CHAPTERS,
-        dashboardData.nrb,
-        "nrb"
-    );
-
-    renderChapterList(
-        $("nayabChapterList"),
-        NAYAB_CHAPTERS,
-        dashboardData.nayab,
-        "nayab"
-    );
-
-    nrbChartInstance = createDonutChart(
-        "nrbChart",
-        nrbCompleted,
-        nrbTotal,
-        nrbChartInstance
-    );
-
-    nayabChartInstance = createDonutChart(
-        "nayabChart",
-        nayabCompleted,
-        nayabTotal,
-        nayabChartInstance
-    );
-}
-
-function toggleChapter(type, index) {
-    const chapters = type === "nrb"
-        ? dashboardData.nrb
-        : dashboardData.nayab;
-
-    if (!chapters || index < 0 || index >= chapters.length) {
         return;
     }
 
-    chapters[index] = !chapters[index];
+    timerState.elapsedSeconds += segmentSeconds;
+    timerState.startedAt = null;
+    timerState.isRunning = false;
 
-    saveData();
+    if (!saveTimerState()) {
+        console.error(
+            "Paused timer state could not be persisted."
+        );
 
-    renderChapters();
-    renderDashboardStats();
-
-    notify(
-        chapters[index]
-            ? "Chapter marked as completed."
-            : "Chapter marked as incomplete."
-    );
-}
-
-
-/* =========================================================
-   10. WEEKLY ROUTINE
-========================================================= */
-
-function renderRoutine() {
-    const tbody = $("routineBody");
-
-    if (!tbody) return;
-
-    tbody.innerHTML = "";
-
-    dashboardData.activities.forEach(activity => {
-        const row = document.createElement("tr");
-
-        const nameCell = document.createElement("td");
-
-        nameCell.className = "routine-activity-name";
-        nameCell.textContent = activity.name;
-
-        row.appendChild(nameCell);
-
-        DAYS.forEach((day, dayIndex) => {
-            const cell = document.createElement("td");
-
-            cell.className = "routine-day-cell";
-
-            const checkbox = document.createElement("input");
-
-            checkbox.type = "checkbox";
-            checkbox.className = "routine-checkbox";
-
-            checkbox.checked = Boolean(
-                dashboardData.routine[activity.id]?.[dayIndex]
-            );
-
-            checkbox.dataset.activityId = activity.id;
-            checkbox.dataset.dayIndex = dayIndex;
-
-            checkbox.setAttribute(
-                "aria-label",
-                `${activity.name} - ${day}`
-            );
-
-            cell.appendChild(checkbox);
-            row.appendChild(cell);
-        });
-
-        tbody.appendChild(row);
-    });
-
-    updateRoutineProgress();
-}
-
-function updateRoutineProgress() {
-    const total = dashboardData.activities.length * 7;
-
-    let completed = 0;
-
-    dashboardData.activities.forEach(activity => {
-        const days = dashboardData.routine[activity.id] || [];
-
-        completed += days.filter(Boolean).length;
-    });
-
-    const percentage = total
-        ? Math.round((completed / total) * 100)
-        : 0;
-
-    safeText(
-        $("routineProgress"),
-        `${percentage}%`
-    );
-
-    safeText(
-        $("routineProgressText"),
-        `${completed}/${total} completed`
-    );
-
-    const efficiency = $("efficiency");
-
-    if (efficiency) {
-        efficiency.textContent = `${percentage}%`;
-    }
-}
-
-function toggleRoutine(activityId, dayIndex, checked) {
-    if (!dashboardData.routine[activityId]) {
-        dashboardData.routine[activityId] = Array(7).fill(false);
+        saveTimerState();
     }
 
-    dashboardData.routine[activityId][dayIndex] = checked;
-
-    saveData();
-
-    updateRoutineProgress();
-    renderDashboardStats();
-}
-
-
-/* =========================================================
-   11. ADD ROUTINE ACTIVITY
-========================================================= */
-
-function openActivityModal() {
-    const form = $("activityForm");
-
-    if (form) {
-        form.reset();
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
     }
 
-    showModal($("activityModal"));
-
-    setTimeout(() => {
-        $("activityName")?.focus();
-    }, 100);
-}
-
-function addRoutineActivity(event) {
-    event.preventDefault();
-
-    const input = $("activityName");
-
-    if (!input) return;
-
-    const name = input.value.trim();
-
-    if (!name) {
-        notify("Enter an activity name.");
-        return;
-    }
-
-    if (dashboardData.activities.length >= 15) {
-        notify("Maximum 15 routine activities allowed.");
-        return;
-    }
-
-    const id = "activity-" + Date.now();
-
-    dashboardData.activities.push({
-        id,
-        name
-    });
-
-    dashboardData.routine[id] = Array(7).fill(false);
-
-    saveData();
-
-    renderRoutine();
-    renderDashboardStats();
-
-    hideModal($("activityModal"));
-
-    notify("New routine activity added.");
-}
-
-
-/* =========================================================
-   12. DASHBOARD STATISTICS
-========================================================= */
-
-function renderDashboardStats() {
-    const totalChapters =
-        dashboardData.nrb.filter(Boolean).length +
-        dashboardData.nayab.filter(Boolean).length;
-
-    const completedRoutineTasks =
-        dashboardData.activities.reduce((total, activity) => {
-            return total +
-                (dashboardData.routine[activity.id] || [])
-                    .filter(Boolean).length;
-        }, 0);
-
-    const todaySeconds = getTodayStudySeconds();
-    const weeklySeconds = getWeeklyStudySeconds();
-
-    safeText($("totalChapters"), totalChapters);
-
-    safeText(
-        $("completedTasks"),
-        completedRoutineTasks
-    );
-
-    safeText(
-        $("todayHours"),
-        formatHours(todaySeconds)
-    );
-
-    safeText(
-        $("weeklyHours"),
-        formatHours(weeklySeconds)
-    );
-
-    safeText(
-        $("graphTotal"),
-        formatHours(getTotalStudySeconds())
-    );
-
-    const totalStudy = getTotalStudySeconds();
-
-    const dailyGoalSeconds =
-        Number(dashboardData.settings.dailyGoal || 8) * 3600;
-
-    const dailyEfficiency = dailyGoalSeconds
-        ? Math.min(
-            100,
-            Math.round((todaySeconds / dailyGoalSeconds) * 100)
-        )
-        : 0;
-
-    safeText(
-        $("dailyGoalProgress"),
-        `${dailyEfficiency}%`
-    );
-
-    updateRoutineProgress();
+    updateTimerDisplay();
+    updateTimerStatus();
+    updateTimerButtons();
 
     renderPerformanceChart();
+    updateDashboard();
 }
+
+function stopStudyTimer() {
+    if (
+        !timerState.isRunning &&
+        timerState.elapsedSeconds === 0
+    ) {
+        return;
+    }
+
+    if (timerState.isRunning) {
+        const segmentSeconds = Math.max(
+            0,
+            Math.floor(
+                (Date.now() - timerState.startedAt) / 1000
+            )
+        );
+
+        if (!saveStudySegment(segmentSeconds)) {
+            alert(
+                "The final study time could not be saved. The timer is still running."
+            );
+
+            return;
+        }
+    }
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    timerState = {
+        elapsedSeconds: 0,
+        startedAt: null,
+        currentSubject: "NRB",
+        isRunning: false
+    };
+
+    try {
+        localStorage.removeItem(TIMER_KEY);
+    } catch (error) {
+        console.error("Unable to clear timer storage:", error);
+        saveTimerState();
+    }
+
+    if (timerSubject) {
+        timerSubject.value = "NRB";
+        timerSubject.disabled = false;
+    }
+
+    updateTimerDisplay();
+    updateTimerStatus();
+    updateTimerButtons();
+
+    renderPerformanceChart();
+    updateDashboard();
+}
+
+function initializeTimer() {
+    loadTimerState();
+
+    if (timerSubject) {
+        timerSubject.value = timerState.currentSubject;
+    }
+
+    if (timerState.isRunning) {
+        timerInterval = setInterval(() => {
+            updateTimerDisplay();
+            saveTimerState();
+        }, 1000);
+    }
+
+    updateTimerDisplay();
+    updateTimerStatus();
+    updateTimerButtons();
+}
+
+if (startTimerBtn) {
+    startTimerBtn.addEventListener(
+        "click",
+        startStudyTimer
+    );
+}
+
+if (pauseTimerBtn) {
+    pauseTimerBtn.addEventListener(
+        "click",
+        pauseStudyTimer
+    );
+}
+
+if (stopTimerBtn) {
+    stopTimerBtn.addEventListener(
+        "click",
+        stopStudyTimer
+    );
+}
+
+initializeTimer();
 
 
 /* =========================================================
-   13. PERFORMANCE CHART
+   17. PERFORMANCE GRAPH
 ========================================================= */
 
-let performanceChartInstance = null;
+let performanceChart = null;
 
 function getPerformanceData(period) {
-    const now = new Date();
+    const labels = [];
+    const values = [];
 
-    let labels = [];
-    let values = [];
+    const today = new Date();
 
-    if (period === "month") {
-        const year = now.getFullYear();
-        const month = now.getMonth();
+    if (period === "week") {
+        const dates = getWeekDates(today);
+
+        dates.forEach(date => {
+            const key = formatLocalDate(date);
+
+            labels.push(
+                DAYS[date.getDay()].slice(0, 3)
+            );
+
+            values.push(getHoursForDate(key));
+        });
+
+    } else {
+        const year = today.getFullYear();
+        const month = today.getMonth();
 
         const daysInMonth = new Date(
             year,
@@ -954,1015 +1368,1389 @@ function getPerformanceData(period) {
             0
         ).getDate();
 
-        for (let day = 1; day <= daysInMonth; day++) {
-            const date = new Date(year, month, day);
-            const key = getLocalDateKey(date);
+        for (let i = 1; i <= daysInMonth; i++) {
+            const date = new Date(year, month, i);
+            const key = formatLocalDate(date);
 
-            labels.push(String(day));
-
-            const seconds = dashboardData.studySessions
-                .filter(session => session.date === key)
-                .reduce((total, session) => total + session.seconds, 0);
-
-            values.push(Number(formatHours(seconds)));
-        }
-
-    } else if (period === "total") {
-        const firstDate = dashboardData.studySessions.length
-            ? dashboardData.studySessions
-                .map(session => session.date)
-                .sort()[0]
-            : getLocalDateKey();
-
-        const start = new Date(firstDate + "T00:00:00");
-        const end = new Date(now);
-
-        const days = Math.min(
-            30,
-            Math.max(
-                7,
-                Math.ceil((end - start) / 86400000) + 1
-            )
-        );
-
-        start.setDate(start.getDate() + Math.max(
-            0,
-            Math.ceil((end - start) / 86400000) - days + 1
-        ));
-
-        for (let index = 0; index < days; index++) {
-            const date = new Date(start);
-            date.setDate(start.getDate() + index);
-
-            const key = getLocalDateKey(date);
-
-            labels.push(
-                date.toLocaleDateString("en", {
-                    day: "numeric",
-                    month: "short"
-                })
-            );
-
-            const seconds = dashboardData.studySessions
-                .filter(session => session.date === key)
-                .reduce((total, session) => total + session.seconds, 0);
-
-            values.push(Number(formatHours(seconds)));
-        }
-
-    } else {
-        const start = getStartOfWeek();
-
-        for (let index = 0; index < 7; index++) {
-            const date = new Date(start);
-            date.setDate(start.getDate() + index);
-
-            const key = getLocalDateKey(date);
-
-            labels.push(DAYS[index].slice(0, 3));
-
-            const seconds = dashboardData.studySessions
-                .filter(session => session.date === key)
-                .reduce((total, session) => total + session.seconds, 0);
-
-            values.push(Number(formatHours(seconds)));
+            labels.push(i);
+            values.push(getHoursForDate(key));
         }
     }
 
-    return { labels, values };
+    return {
+        labels,
+        values
+    };
 }
 
 function renderPerformanceChart() {
     const canvas = $("performanceChart");
+    const periodElement = $("performancePeriod");
 
-    if (!canvas || typeof Chart === "undefined") {
+    if (!canvas || !periodElement) {
         return;
     }
 
-    const period = $("performancePeriod")?.value || "week";
+    const period = periodElement.value || "week";
+    const data = getPerformanceData(period);
 
-    const chartData = getPerformanceData(period);
+    const total = data.values.reduce(
+        (a, b) => a + b,
+        0
+    );
 
-    if (performanceChartInstance) {
-        performanceChartInstance.destroy();
+    if ($("graphTotal")) {
+        $("graphTotal").textContent =
+            `${total.toFixed(1)} hrs`;
     }
 
-    performanceChartInstance = new Chart(canvas, {
-        type: "line",
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js is not available.");
+        return;
+    }
 
-        data: {
-            labels: chartData.labels,
+    const context = canvas.getContext("2d");
 
-            datasets: [{
-                label: "Study Hours",
+    if (!context) return;
 
-                data: chartData.values,
+    if (performanceChart) {
+        performanceChart.destroy();
+        performanceChart = null;
+    }
 
-                borderColor: "#5479ed",
-                backgroundColor: "rgba(84, 121, 237, 0.12)",
+    try {
+        performanceChart = new Chart(context, {
+            type: "line",
 
-                borderWidth: 3,
+            data: {
+                labels: data.labels,
 
-                fill: true,
+                datasets: [{
+                    label: "Study Hours",
+                    data: data.values,
 
-                tension: 0.35,
+                    borderColor: "#5479ed",
 
-                pointRadius: 4,
+                    backgroundColor:
+                        "rgba(84, 121, 237, 0.12)",
 
-                pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
 
-                pointBackgroundColor: "#5479ed"
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            interaction: {
-                intersect: false,
-                mode: "index"
+                    pointRadius: 4,
+                    pointBackgroundColor: "#5479ed",
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 2
+                }]
             },
 
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
 
-            scales: {
-                y: {
-                    beginAtZero: true,
+                animation: {
+                    duration: 1000,
+                    easing: "easeOutQuart"
+                },
 
-                    title: {
-                        display: true,
-                        text: "Hours"
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
                     },
 
-                    ticks: {
-                        precision: 0
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                `${context.parsed.y.toFixed(2)} study hours`
+                        }
                     }
                 },
 
-                x: {
-                    grid: {
-                        display: false
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 1,
+                            color: "#8993a4"
+                        },
+
+                        grid: {
+                            color: "#edf0f5",
+                            borderDash: [4, 5]
+                        }
+                    },
+
+                    x: {
+                        ticks: {
+                            color: "#8993a4",
+
+                            maxTicksLimit:
+                                period === "month" ? 10 : 7
+                        },
+
+                        grid: {
+                            display: false
+                        }
                     }
                 }
             }
-        }
-    });
-}
-
-
-/* =========================================================
-   14. STUDY TIMER
-========================================================= */
-
-let timerSeconds = 0;
-let timerBaseSeconds = 0;
-let timerStartedAt = null;
-let timerInterval = null;
-let timerRunning = false;
-
-function updateTimerDisplay() {
-    safeText(
-        $("timerDisplay"),
-        formatDuration(timerSeconds)
-    );
-}
-
-function getTimerSubject() {
-    return $("timerSubject")?.value ||
-        dashboardData.settings.defaultSubject ||
-        "General Study";
-}
-
-function updateTimerButtons() {
-    if ($("startTimerBtn")) {
-        $("startTimerBtn").disabled = timerRunning;
-    }
-
-    if ($("pauseTimerBtn")) {
-        $("pauseTimerBtn").disabled = !timerRunning;
-    }
-
-    if ($("stopTimerBtn")) {
-        $("stopTimerBtn").disabled =
-            !timerRunning && timerSeconds === 0;
-    }
-}
-
-function updateRunningTimer() {
-    if (!timerRunning || timerStartedAt === null) {
-        return;
-    }
-
-    timerSeconds = timerBaseSeconds +
-        Math.floor((Date.now() - timerStartedAt) / 1000);
-
-    updateTimerDisplay();
-}
-
-function startTimer() {
-    if (timerRunning) return;
-
-    timerRunning = true;
-
-    timerBaseSeconds = timerSeconds;
-    timerStartedAt = Date.now();
-
-    safeText($("timerStatus"), "Study session in progress...");
-
-    timerInterval = setInterval(updateRunningTimer, 250);
-
-    updateTimerButtons();
-}
-
-function pauseTimer() {
-    if (!timerRunning) return;
-
-    updateRunningTimer();
-
-    clearInterval(timerInterval);
-
-    timerRunning = false;
-    timerBaseSeconds = timerSeconds;
-    timerStartedAt = null;
-
-    safeText($("timerStatus"), "Timer paused.");
-
-    updateTimerButtons();
-}
-
-function stopTimer() {
-    if (timerRunning) {
-        updateRunningTimer();
-    }
-
-    clearInterval(timerInterval);
-
-    timerRunning = false;
-    timerStartedAt = null;
-
-    const completedSeconds = timerSeconds;
-
-    if (completedSeconds > 0) {
-        dashboardData.studySessions.push({
-            date: getLocalDateKey(),
-            subject: getTimerSubject(),
-            seconds: completedSeconds,
-            createdAt: new Date().toISOString()
         });
 
-        saveData();
-
-        notify(
-            `Study session saved: ${formatDuration(completedSeconds)}`
-        );
-    }
-
-    timerSeconds = 0;
-    timerBaseSeconds = 0;
-
-    updateTimerDisplay();
-
-    safeText($("timerStatus"), "Ready to study.");
-
-    updateTimerButtons();
-
-    renderDashboardStats();
-}
-
-function initializeTimer() {
-    timerSeconds = 0;
-    timerBaseSeconds = 0;
-    timerRunning = false;
-    timerStartedAt = null;
-
-    updateTimerDisplay();
-    updateTimerButtons();
-
-    safeText($("timerStatus"), "Ready to study.");
-}
-
-
-/* =========================================================
-   15. SETTINGS
-========================================================= */
-
-function populateSettings() {
-    const settings = dashboardData.settings;
-
-    if ($("themeSetting")) {
-        $("themeSetting").value = settings.theme;
-    }
-
-    if ($("accentColorSetting")) {
-        $("accentColorSetting").value = settings.accentColor;
-    }
-
-    if ($("fontSizeSetting")) {
-        $("fontSizeSetting").value = settings.fontSize;
-    }
-
-    if ($("animationsSetting")) {
-        $("animationsSetting").checked = settings.animations;
-    }
-
-    if ($("dailyGoalSetting")) {
-        $("dailyGoalSetting").value = settings.dailyGoal;
-    }
-
-    if ($("defaultSubjectSetting")) {
-        $("defaultSubjectSetting").value = settings.defaultSubject;
-    }
-
-    if ($("notificationsSetting")) {
-        $("notificationsSetting").checked = settings.notifications;
+    } catch (error) {
+        console.error("Unable to render performance chart:", error);
     }
 }
 
-function applySettings() {
-    const settings = dashboardData.settings;
-
-    let theme = settings.theme;
-
-    if (theme === "system") {
-        theme = window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-    }
-
-    document.body.dataset.theme = theme;
-
-    document.body.classList.toggle(
-        "dark-theme",
-        theme === "dark"
-    );
-
-    document.documentElement.style.setProperty(
-        "--primary",
-        settings.accentColor
-    );
-
-    document.documentElement.style.setProperty(
-        "--primary-light",
-        settings.accentColor + "22"
-    );
-
-    document.body.dataset.fontSize = settings.fontSize;
-
-    document.body.classList.toggle(
-        "reduce-motion",
-        !settings.animations
-    );
-
-    document.body.dataset.animations =
-        settings.animations ? "on" : "off";
-
-    const timerSubject = $("timerSubject");
-
-    if (timerSubject && !timerRunning) {
-        const optionExists = Array.from(timerSubject.options)
-            .some(option => option.value === settings.defaultSubject);
-
-        if (optionExists) {
-            timerSubject.value = settings.defaultSubject;
-        }
-    }
-
-    renderPerformanceChart();
-}
-
-function saveSettings() {
-    const settings = dashboardData.settings;
-
-    if ($("themeSetting")) {
-        settings.theme = $("themeSetting").value;
-    }
-
-    if ($("accentColorSetting")) {
-        settings.accentColor = $("accentColorSetting").value;
-    }
-
-    if ($("fontSizeSetting")) {
-        settings.fontSize = $("fontSizeSetting").value;
-    }
-
-    if ($("animationsSetting")) {
-        settings.animations = $("animationsSetting").checked;
-    }
-
-    if ($("dailyGoalSetting")) {
-        settings.dailyGoal = Math.max(
-            1,
-            Number($("dailyGoalSetting").value) || 8
-        );
-    }
-
-    if ($("defaultSubjectSetting")) {
-        settings.defaultSubject = $("defaultSubjectSetting").value;
-    }
-
-    if ($("notificationsSetting")) {
-        settings.notifications = $("notificationsSetting").checked;
-    }
-
-    if (
-        settings.notifications &&
-        "Notification" in window &&
-        Notification.permission === "default"
-    ) {
-        Notification.requestPermission().catch(error => {
-            console.warn("Notification permission:", error);
-        });
-    }
-
-    saveData();
-
-    applySettings();
-    renderDashboardStats();
-
-    hideModal($("settingsModal"));
-
-    notify("Settings saved successfully.");
-}
-
-
-/* =========================================================
-   16. PROFILE MODAL
-========================================================= */
-
-function openProfileModal() {
-    renderProfile();
-
-    showModal($("profileModal"));
-}
-
-function handleProfileImage(input) {
-    const file = input.files?.[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        notify("Please select a valid image.");
-        input.value = "";
-        return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-        notify("Profile image must be smaller than 2 MB.");
-        input.value = "";
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function (event) {
-        const imageData = event.target.result;
-
-        if (typeof imageData !== "string") {
-            notify("Could not read image.");
-            return;
-        }
-
-        dashboardData.profileImage = imageData;
-
-        renderProfile();
-        saveData();
-
-        notify("Profile image updated.");
-    };
-
-    reader.onerror = function () {
-        notify("Could not load the selected image.");
-    };
-
-    reader.readAsDataURL(file);
-}
-
-function saveProfile(event) {
-    event.preventDefault();
-
-    const name = $("profileNameInput")?.value.trim();
-
-    if (!name) {
-        notify("Please enter your name.");
-        return;
-    }
-
-    dashboardData.studentName = name;
-
-    dashboardData.profileEmail =
-        $("profileEmailInput")?.value.trim() || "";
-
-    dashboardData.examGoal =
-        $("profileExamInput")?.value.trim() ||
-        "NRB Assistant Level 4";
-
-    if ($("profileGoalInput")) {
-        dashboardData.settings.dailyGoal = Math.max(
-            1,
-            Number($("profileGoalInput").value) || 8
-        );
-    }
-
-    saveData();
-
-    renderProfile();
-    renderDashboardStats();
-
-    hideModal($("profileModal"));
-
-    notify("Profile updated successfully.");
-}
-
-
-/* =========================================================
-   17. RESET DASHBOARD
-========================================================= */
-
-function resetDashboard() {
-    const previousData = dashboardData;
-
-    const freshData = createDefaultData();
-
-    dashboardData = {
-        ...freshData,
-
-        studentName: previousData.studentName,
-
-        profileImage: previousData.profileImage,
-
-        profileEmail: previousData.profileEmail,
-
-        examGoal: previousData.examGoal,
-
-        settings: {
-            ...previousData.settings
-        }
-    };
-
-    saveData();
-
-    renderProfile();
-    renderChapters();
-    renderRoutine();
-    renderDashboardStats();
-
-    stopTimer();
-
-    hideModal($("resetModal"));
-
-    notify("Study progress has been reset.");
-}
-
-
-/* =========================================================
-   18. EXPORT DATA
-========================================================= */
-
-function exportData() {
-    const exportObject = {
-        app: "LokSewa Tayari",
-        version: 5,
-        exportedAt: new Date().toISOString(),
-        data: dashboardData
-    };
-
-    const blob = new Blob(
-        [JSON.stringify(exportObject, null, 2)],
-        { type: "application/json" }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-
-    link.download =
-        `loksewa-tayari-backup-${getLocalDateKey()}.json`;
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    URL.revokeObjectURL(url);
-
-    notify("Dashboard backup exported.");
-}
-
-
-/* =========================================================
-   19. IMPORT DATA
-========================================================= */
-
-function importData(file) {
-    if (!file) return;
-
-    if (!file.name.toLowerCase().endsWith(".json")) {
-        notify("Please select a JSON backup file.");
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function (event) {
-        try {
-            const imported = JSON.parse(event.target.result);
-
-            const importedData = imported.data || imported;
-
-            if (
-                !importedData ||
-                typeof importedData !== "object"
-            ) {
-                throw new Error("Invalid backup structure.");
-            }
-
-            const confirmed = window.confirm(
-                "Import this backup? Your current dashboard data will be replaced."
-            );
-
-            if (!confirmed) return;
-
-            dashboardData = normalizeData(importedData);
-
-            saveData();
-
-            applySettings();
-            renderProfile();
-            renderChapters();
-            renderRoutine();
-            renderDashboardStats();
-            populateSettings();
-
-            notify("Backup imported successfully.");
-
-        } catch (error) {
-            console.error(error);
-            notify("Invalid or damaged backup file.");
-        }
-    };
-
-    reader.onerror = function () {
-        notify("Could not read backup file.");
-    };
-
-    reader.readAsText(file);
-}
-
-
-/* =========================================================
-   20. DROPDOWN MENU
-========================================================= */
-
-function toggleDropdown() {
-    const dropdown = $("dropdown");
-
-    if (!dropdown) return;
-
-    dropdown.classList.toggle("show");
-    dropdown.classList.toggle("active");
-
-    const isOpen =
-        dropdown.classList.contains("show") ||
-        dropdown.classList.contains("active");
-
-    dropdown.setAttribute("aria-hidden", String(!isOpen));
-}
-
-function closeDropdown() {
-    const dropdown = $("dropdown");
-
-    if (!dropdown) return;
-
-    dropdown.classList.remove("show");
-    dropdown.classList.remove("active");
-
-    dropdown.setAttribute("aria-hidden", "true");
-}
-
-
-/* =========================================================
-   21. MODAL EVENTS
-========================================================= */
-
-function initializeModalEvents() {
-    getAll("[data-close-modal]").forEach(button => {
-        button.addEventListener("click", () => {
-            const modal = button.closest(".modal");
-
-            hideModal(modal);
-        });
-    });
-
-    getAll(".modal").forEach(modal => {
-        modal.addEventListener("click", event => {
-            if (event.target === modal) {
-                hideModal(modal);
-            }
-        });
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeAllModals();
-            closeDropdown();
-        }
-    });
-}
-
-
-/* =========================================================
-   22. BUTTON EVENT LISTENERS
-========================================================= */
-
-function initializeButtonEvents() {
-
-    // Settings
-    $("settingsBtn")?.addEventListener("click", () => {
-        populateSettings();
-        showModal($("settingsModal"));
-        closeDropdown();
-    });
-
-    $("saveSettingsBtn")?.addEventListener("click", saveSettings);
-
-    // Dropdown
-    $("moreBtn")?.addEventListener("click", event => {
-        event.stopPropagation();
-        toggleDropdown();
-    });
-
-    document.addEventListener("click", event => {
-        const dropdown = $("dropdown");
-
-        if (
-            dropdown &&
-            !dropdown.contains(event.target) &&
-            event.target !== $("moreBtn")
-        ) {
-            closeDropdown();
-        }
-    });
-
-    // Profile
-    $("myProfileBtn")?.addEventListener("click", () => {
-        openProfileModal();
-        closeDropdown();
-    });
-
-    $("profileForm")?.addEventListener("submit", saveProfile);
-
-    $("profileInput")?.addEventListener("change", event => {
-        handleProfileImage(event.target);
-    });
-
-    $("profileModalInput")?.addEventListener("change", event => {
-        handleProfileImage(event.target);
-    });
-
-    // Help and About
-    $("helpBtn")?.addEventListener("click", () => {
-        showModal($("helpModal"));
-        closeDropdown();
-    });
-
-    $("aboutBtn")?.addEventListener("click", () => {
-        showModal($("aboutModal"));
-        closeDropdown();
-    });
-
-    // AI Assistant preview
-    $("openAiAssistantBtn")?.addEventListener("click", () => {
-        showModal($("aiAssistantModal"));
-        closeDropdown();
-    });
-
-    // Add routine activity
-    $("addRoutineBtn")?.addEventListener(
-        "click",
-        openActivityModal
-    );
-
-    $("activityForm")?.addEventListener(
-        "submit",
-        addRoutineActivity
-    );
-
-    // Reset
-    $("resetDashboardBtn")?.addEventListener("click", () => {
-        closeDropdown();
-        showModal($("resetModal"));
-    });
-
-    $("closeResetModal")?.addEventListener("click", () => {
-        hideModal($("resetModal"));
-    });
-
-    $("cancelResetBtn")?.addEventListener("click", () => {
-        hideModal($("resetModal"));
-    });
-
-    $("confirmResetBtn")?.addEventListener(
-        "click",
-        resetDashboard
-    );
-
-    // Timer
-    $("startTimerBtn")?.addEventListener("click", startTimer);
-
-    $("pauseTimerBtn")?.addEventListener("click", pauseTimer);
-
-    $("stopTimerBtn")?.addEventListener("click", stopTimer);
-
-    // Performance chart
-    $("performancePeriod")?.addEventListener(
+if ($("performancePeriod")) {
+    $("performancePeriod").addEventListener(
         "change",
         renderPerformanceChart
     );
-
-    // Export
-    $("exportDataBtn")?.addEventListener("click", exportData);
-
-    // Import
-    $("importDataBtn")?.addEventListener("click", () => {
-        $("importDataInput")?.click();
-    });
-
-    $("importDataInput")?.addEventListener("change", event => {
-        importData(event.target.files?.[0]);
-        event.target.value = "";
-    });
 }
 
 
 /* =========================================================
-   23. CHAPTER CLICK EVENTS
+   18. DASHBOARD SUMMARY
 ========================================================= */
 
-function initializeChapterEvents() {
+function updateDashboard() {
+    const nrb = getCompletedCount("nrb");
+    const nayab = getCompletedCount("nayab");
+
+    const totalChapters = nrb + nayab;
+
+    const allChapters =
+        NRB_CHAPTERS.length +
+        NAYAB_CHAPTERS.length;
+
+    const totalTasks =
+        dashboardData.activities.length * 7;
+
+    const completedTasks =
+        dashboardData.activities.reduce(
+            (total, activity) => {
+                return (
+                    total +
+                    activity.days.filter(Boolean).length
+                );
+            },
+            0
+        );
+
+    const efficiency = totalTasks > 0
+        ? Math.round((completedTasks / totalTasks) * 100)
+        : 0;
+
+    if ($("totalChapters")) {
+        $("totalChapters").textContent =
+            `${totalChapters}/${allChapters}`;
+    }
+
+    if ($("completedTasks")) {
+        $("completedTasks").textContent =
+            completedTasks;
+    }
+
+    if ($("efficiency")) {
+        $("efficiency").textContent =
+            `${efficiency}%`;
+    }
+
+    if ($("totalEfficiency")) {
+        $("totalEfficiency").textContent =
+            `${efficiency}%`;
+    }
+
+    renderStudyStats();
+}
+
+
+/* =========================================================
+   19. THREE-DOT DROPDOWN
+========================================================= */
+
+if (moreBtn && dropdown) {
+    moreBtn.addEventListener("click", event => {
+        event.stopPropagation();
+        dropdown.classList.toggle("show");
+    });
+
     document.addEventListener("click", event => {
-        const item = event.target.closest(".chapter-item");
-
-        if (!item) return;
-
-        const type = item.dataset.type;
-        const index = Number(item.dataset.index);
-
-        if (!["nrb", "nayab"].includes(type)) return;
-
-        toggleChapter(type, index);
-    });
-
-    document.addEventListener("keydown", event => {
-        const item = event.target.closest(".chapter-item");
-
-        if (!item) return;
-
-        if (event.key !== "Enter" && event.key !== " ") {
-            return;
+        if (!event.target.closest(".more-wrapper")) {
+            dropdown.classList.remove("show");
         }
-
-        event.preventDefault();
-
-        const type = item.dataset.type;
-        const index = Number(item.dataset.index);
-
-        if (!["nrb", "nayab"].includes(type)) return;
-
-        toggleChapter(type, index);
     });
 }
 
 
 /* =========================================================
-   24. ROUTINE CLICK EVENTS
+   20. RESET DASHBOARD
 ========================================================= */
 
-function initializeRoutineEvents() {
-    const tbody = $("routineBody");
+function performDashboardReset() {
+    const preservedName = dashboardData.studentName;
+    const preservedImage = dashboardData.profileImage;
 
-    if (!tbody) return;
+    const previousData = dashboardData;
 
-    tbody.addEventListener("change", event => {
-        const checkbox = event.target.closest(
-            ".routine-checkbox"
-        );
+    dashboardData = createDefaultData();
 
-        if (!checkbox) return;
+    dashboardData.studentName = preservedName;
+    dashboardData.profileImage = preservedImage;
 
-        const activityId = checkbox.dataset.activityId;
-        const dayIndex = Number(checkbox.dataset.dayIndex);
+    if (!saveData()) {
+        dashboardData = previousData;
+        return false;
+    }
 
-        if (
-            !activityId ||
-            !Number.isInteger(dayIndex) ||
-            dayIndex < 0 ||
-            dayIndex > 6
-        ) {
-            return;
-        }
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
 
-        toggleRoutine(
-            activityId,
-            dayIndex,
-            checkbox.checked
-        );
-    });
+    timerState = {
+        elapsedSeconds: 0,
+        startedAt: null,
+        currentSubject: "NRB",
+        isRunning: false
+    };
+
+    try {
+        localStorage.removeItem(TIMER_KEY);
+    } catch (error) {
+        console.error("Unable to clear timer storage:", error);
+    }
+
+    return true;
 }
 
 
 /* =========================================================
-   25. SYSTEM THEME CHANGE
+   21. RESET MODAL
 ========================================================= */
 
-function initializeSystemTheme() {
-    if (!window.matchMedia) return;
+const resetModal = $("resetModal");
+const closeResetModal = $("closeResetModal");
+const cancelResetBtn = $("cancelResetBtn");
+const confirmResetBtn = $("confirmResetBtn");
+const resetDashboardBtn = $("resetDashboardBtn");
 
-    const media = window.matchMedia(
-        "(prefers-color-scheme: dark)"
+function openResetModal() {
+    if (!resetModal) {
+        const confirmed = confirm(
+            "Are you sure? This will erase your saved study records, routine progress and chapter progress."
+        );
+
+        if (confirmed && performDashboardReset()) {
+            location.reload();
+        }
+
+        return;
+    }
+
+    resetModal.classList.add("show");
+    dropdown?.classList.remove("show");
+}
+
+function closeResetModalWindow() {
+    resetModal?.classList.remove("show");
+}
+
+if (resetDashboardBtn) {
+    resetDashboardBtn.addEventListener(
+        "click",
+        openResetModal
     );
+}
 
-    media.addEventListener?.("change", () => {
-        if (dashboardData.settings.theme === "system") {
-            applySettings();
+if (closeResetModal) {
+    closeResetModal.addEventListener(
+        "click",
+        closeResetModalWindow
+    );
+}
+
+if (cancelResetBtn) {
+    cancelResetBtn.addEventListener(
+        "click",
+        closeResetModalWindow
+    );
+}
+
+if (resetModal) {
+    resetModal.addEventListener("click", event => {
+        if (event.target === resetModal) {
+            closeResetModalWindow();
         }
+    });
+}
+
+if (confirmResetBtn) {
+    confirmResetBtn.addEventListener("click", () => {
+        if (!performDashboardReset()) return;
+
+        location.reload();
     });
 }
 
 
 /* =========================================================
-   26. INITIALIZE DASHBOARD
+   22. FUTURE NAVIGATION PLACEHOLDERS
+========================================================= */
+
+document.querySelectorAll(".future-link").forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+    });
+});
+
+
+/* =========================================================
+   23. KEYBOARD SHORTCUTS
+========================================================= */
+
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+
+    activityModal?.classList.remove("show");
+    resetModal?.classList.remove("show");
+    dropdown?.classList.remove("show");
+});
+
+
+/* =========================================================
+   24. INITIALIZE DASHBOARD
 ========================================================= */
 
 function initializeDashboard() {
-    // Save normalized data
-    saveData();
-
-    // Current date and time
-    updateDateTime();
-
-    setInterval(updateDateTime, 1000);
-
-    // Settings and appearance
-    applySettings();
-
-    // Profile
     renderProfile();
 
-    // Chapters
-    renderChapters();
+    renderSyllabus();
 
-    // Routine
     renderRoutine();
 
-    // Timer
-    initializeTimer();
+    renderPerformanceChart();
 
-    // Dashboard statistics
-    renderDashboardStats();
+    updateDashboard();
 
-    // Event listeners
-    initializeButtonEvents();
+    updateTimerDisplay();
+    updateTimerStatus();
+    updateTimerButtons();
 
-    initializeChapterEvents();
+    runDashboardAnimation("initialize");
+}
 
-    initializeRoutineEvents();
+initializeDashboard();
 
-    initializeModalEvents();
 
-    initializeSystemTheme();
+/* =========================================================
+   25. EXPOSE SAFE DASHBOARD DATA
+========================================================= */
 
-    // Initial modal state
-    getAll(".modal").forEach(modal => {
-        modal.style.display = "none";
-        modal.setAttribute("aria-hidden", "true");
-    });
+window.LoksewaDashboard = {
+    getData() {
+        return JSON.parse(
+            JSON.stringify(dashboardData)
+        );
+    },
 
-    closeDropdown();
+    getNRBChapters() {
+        return [...NRB_CHAPTERS];
+    },
 
-    console.log(
-        "LokSewa Tayari Dashboard initialized successfully."
-    );
+    getNayabChapters() {
+        return [...NAYAB_CHAPTERS];
+    },
+
+    getTotalStudyHours,
+
+    getWeeklyHours,
+
+    getHoursForDate,
+
+    getCompletedCount,
+
+    renderSyllabus,
+
+    renderRoutine,
+
+    renderPerformanceChart,
+
+    updateDashboard
+};
+
+
+/* =========================================================
+   26. SETTINGS, PROFILE, HELP & ABOUT
+========================================================= */
+
+
+/* =========================================================
+   A. SETTINGS STORAGE
+========================================================= */
+
+const DEFAULT_SETTINGS = {
+    theme: "light",
+    accentColor: "#5479ed",
+    fontSize: "medium",
+    animations: "on",
+    dailyGoal: 8,
+    defaultSubject: "NRB",
+    notifications: false
+};
+
+function loadSettings() {
+    try {
+        const saved = localStorage.getItem(SETTINGS_KEY);
+
+        if (!saved) return { ...DEFAULT_SETTINGS };
+
+        const parsed = JSON.parse(saved);
+
+        if (!parsed || typeof parsed !== "object") {
+            return { ...DEFAULT_SETTINGS };
+        }
+
+        const settings = {
+            ...DEFAULT_SETTINGS,
+            ...parsed
+        };
+
+        // Validate stored settings
+        if (!["light", "dark"].includes(settings.theme)) {
+            settings.theme = DEFAULT_SETTINGS.theme;
+        }
+
+        if (!/^#[0-9a-fA-F]{6}$/.test(settings.accentColor)) {
+            settings.accentColor = DEFAULT_SETTINGS.accentColor;
+        }
+
+        if (!["small", "medium", "large"].includes(settings.fontSize)) {
+            settings.fontSize = DEFAULT_SETTINGS.fontSize;
+        }
+
+        if (!["on", "off"].includes(settings.animations)) {
+            settings.animations = DEFAULT_SETTINGS.animations;
+        }
+
+        settings.dailyGoal = Number(settings.dailyGoal);
+
+        if (
+            !Number.isFinite(settings.dailyGoal) ||
+            settings.dailyGoal < 1 ||
+            settings.dailyGoal > 24
+        ) {
+            settings.dailyGoal = DEFAULT_SETTINGS.dailyGoal;
+        }
+
+        if (!["NRB", "Nayab Subba"].includes(settings.defaultSubject)) {
+            settings.defaultSubject = DEFAULT_SETTINGS.defaultSubject;
+        }
+
+        settings.notifications = Boolean(settings.notifications);
+
+        return settings;
+
+    } catch (error) {
+        console.error("Settings loading failed:", error);
+        return { ...DEFAULT_SETTINGS };
+    }
+}
+
+let appSettings = loadSettings();
+
+function saveSettingsData() {
+    try {
+        localStorage.setItem(
+            SETTINGS_KEY,
+            JSON.stringify(appSettings)
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error("Settings saving failed:", error);
+        alert("Unable to save settings.");
+        return false;
+    }
 }
 
 
 /* =========================================================
-   27. START APPLICATION
+   B. APPLY SETTINGS
 ========================================================= */
 
-if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeDashboard
+function applySettings() {
+
+    // Theme
+    document.body.classList.toggle(
+        "dark-theme",
+        appSettings.theme === "dark"
     );
-} else {
-    initializeDashboard();
+
+    document.documentElement.setAttribute(
+        "data-theme",
+        appSettings.theme
+    );
+
+    // Accent color
+    document.documentElement.style.setProperty(
+        "--primary",
+        appSettings.accentColor
+    );
+
+    // Font size
+    document.body.classList.remove(
+        "font-small",
+        "font-medium",
+        "font-large"
+    );
+
+    document.body.classList.add(
+        `font-${appSettings.fontSize}`
+    );
+
+    // Animations
+    document.body.classList.toggle(
+        "reduce-motion",
+        appSettings.animations === "off"
+    );
+
+    // Default subject
+    if (
+        timerSubject &&
+        !timerState.isRunning &&
+        timerState.elapsedSeconds === 0
+    ) {
+        timerSubject.value = appSettings.defaultSubject;
+        timerState.currentSubject = appSettings.defaultSubject;
+        saveTimerState();
+    }
+
+    syncSettingsForm();
 }
+
+function syncSettingsForm() {
+    const fields = {
+        themeSetting: appSettings.theme,
+        accentColorSetting: appSettings.accentColor,
+        fontSizeSetting: appSettings.fontSize,
+        animationsSetting: appSettings.animations,
+        dailyGoalSetting: appSettings.dailyGoal,
+        defaultSubjectSetting: appSettings.defaultSubject
+    };
+
+    Object.entries(fields).forEach(([id, value]) => {
+        const element = $(id);
+
+        if (element) {
+            element.value = value;
+        }
+    });
+
+    const notifications = $("notificationsSetting");
+
+    if (notifications) {
+        notifications.checked = Boolean(
+            appSettings.notifications
+        );
+    }
+}
+
+
+/* =========================================================
+   C. SETTINGS MODAL
+========================================================= */
+
+const settingsModal = $("settingsModal");
+
+function openSettingsModal() {
+    if (!settingsModal) {
+        console.error("Settings modal (#settingsModal) was not found.");
+        return;
+    }
+
+    syncSettingsForm();
+
+    settingsModal.classList.add("show");
+    dropdown?.classList.remove("show");
+}
+
+function closeSettingsModal() {
+    settingsModal?.classList.remove("show");
+}
+
+
+/* SETTINGS BUTTON — THREE-DOT DROPDOWN SUPPORT */
+
+const settingsButtons = new Set(
+    document.querySelectorAll(
+        ".settings-btn, #openSettingsBtn, [data-open-modal='settings']"
+    )
+);
+
+// Detect Settings item inside the three-dot dropdown
+if (dropdown) {
+    dropdown.querySelectorAll("a, button").forEach(element => {
+        const label = element.textContent.trim().toLowerCase();
+
+        if (label === "settings") {
+            settingsButtons.add(element);
+        }
+    });
+}
+
+// Also support a menu item with a different label
+document.querySelectorAll("a, button").forEach(element => {
+    const label = element.textContent.trim().toLowerCase();
+
+    if (
+        label === "settings" &&
+        !settingsButtons.has(element)
+    ) {
+        settingsButtons.add(element);
+    }
+});
+
+// Attach Settings click functionality
+settingsButtons.forEach(button => {
+    button.addEventListener("click", event => {
+        event.preventDefault();
+        openSettingsModal();
+    });
+});
+
+
+/* SAVE SETTINGS */
+
+if ($("saveSettingsBtn")) {
+
+    $("saveSettingsBtn").addEventListener("click", () => {
+
+        const theme = $("themeSetting")?.value || "light";
+
+        const accent = $("accentColorSetting")?.value || "#5479ed";
+
+        const fontSize = $("fontSizeSetting")?.value || "medium";
+
+        const animations = $("animationsSetting")?.value || "on";
+
+        const dailyGoal = Number(
+            $("dailyGoalSetting")?.value || 8
+        );
+
+        const defaultSubject =
+            $("defaultSubjectSetting")?.value || "NRB";
+
+        const notifications = Boolean(
+            $("notificationsSetting")?.checked
+        );
+
+        if (!["light", "dark"].includes(theme)) {
+            alert("Invalid theme selection.");
+            return;
+        }
+
+        if (!/^#[0-9a-fA-F]{6}$/.test(accent)) {
+            alert("Please select a valid accent color.");
+            return;
+        }
+
+        if (!["small", "medium", "large"].includes(fontSize)) {
+            alert("Invalid font size.");
+            return;
+        }
+
+        if (!["on", "off"].includes(animations)) {
+            alert("Invalid animation setting.");
+            return;
+        }
+
+        if (
+            !Number.isFinite(dailyGoal) ||
+            dailyGoal < 1 ||
+            dailyGoal > 24
+        ) {
+            alert("Daily goal must be between 1 and 24 hours.");
+            return;
+        }
+
+        if (!["NRB", "Nayab Subba"].includes(defaultSubject)) {
+            alert("Invalid default subject.");
+            return;
+        }
+
+        const previousSettings = { ...appSettings };
+
+        appSettings = {
+            theme,
+            accentColor: accent,
+            fontSize,
+            animations,
+            dailyGoal,
+            defaultSubject,
+            notifications
+        };
+
+        if (!saveSettingsData()) {
+            appSettings = previousSettings;
+            return;
+        }
+
+        applySettings();
+
+        closeSettingsModal();
+
+        alert("Settings saved successfully.");
+    });
+}
+
+
+/* =========================================================
+   D. SETTINGS MODAL CLOSE
+========================================================= */
+
+if (settingsModal) {
+
+    settingsModal.querySelectorAll(".close-modal").forEach(button => {
+        button.addEventListener("click", closeSettingsModal);
+    });
+
+    settingsModal.addEventListener("click", event => {
+        if (event.target === settingsModal) {
+            closeSettingsModal();
+        }
+    });
+}
+
+
+/* =========================================================
+   E. MY PROFILE
+========================================================= */
+
+const profileModal = $("profileModal");
+
+function openProfileModal() {
+
+    if (!profileModal) return;
+
+    if ($("profileNameInput")) {
+        $("profileNameInput").value =
+            dashboardData.studentName || "";
+    }
+
+    if ($("profileEmailInput")) {
+        $("profileEmailInput").value =
+            dashboardData.studentEmail || "";
+    }
+
+    if ($("profileExamInput")) {
+        $("profileExamInput").value =
+            dashboardData.examTarget || "NRB";
+    }
+
+    if ($("profileGoalInput")) {
+        $("profileGoalInput").value =
+            dashboardData.personalGoal || "";
+    }
+
+    const preview = $("profileModalPreview");
+
+    if (preview) {
+        if (dashboardData.profileImage) {
+            preview.src = dashboardData.profileImage;
+            preview.style.display = "block";
+        } else {
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+        }
+    }
+
+    profileModal.classList.add("show");
+
+    dropdown?.classList.remove("show");
+}
+
+function closeProfileModal() {
+    profileModal?.classList.remove("show");
+}
+
+// Open profile modal from profile-related controls
+document.querySelectorAll(
+    '[data-open-modal="profile"], #openProfileBtn, .open-profile-btn'
+).forEach(button => {
+    button.addEventListener("click", openProfileModal);
+});
+
+// Also support menu items named My Profile
+document.querySelectorAll("a, button").forEach(element => {
+
+    const label = element.textContent.trim().toLowerCase();
+
+    if (
+        label === "my profile" ||
+        label === "profile"
+    ) {
+        element.addEventListener("click", event => {
+
+            if (
+                element.tagName === "A" &&
+                element.getAttribute("href") &&
+                element.getAttribute("href") !== "#"
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            openProfileModal();
+        });
+    }
+});
+
+
+/* =========================================================
+   F. PROFILE PHOTO UPLOAD
+========================================================= */
+
+const profileModalInput = $("profileModalInput");
+
+if (profileModalInput) {
+
+    profileModalInput.addEventListener("change", event => {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            profileModalInput.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert("Image must be smaller than 2 MB.");
+            profileModalInput.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+
+            const preview = $("profileModalPreview");
+
+            if (preview) {
+                preview.src = reader.result;
+                preview.style.display = "block";
+            }
+
+            profileModalInput.dataset.image = reader.result;
+        };
+
+        reader.onerror = () => {
+            alert("Unable to read the image.");
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
+
+/* =========================================================
+   G. PROFILE FORM SAVE
+========================================================= */
+
+const profileForm = $("profileForm");
+
+if (profileForm) {
+
+    profileForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const name = $("profileNameInput")?.value.trim();
+
+        const email = $("profileEmailInput")?.value.trim();
+
+        const exam = $("profileExamInput")?.value;
+
+        const goal = $("profileGoalInput")?.value.trim();
+
+        if (!name) {
+            alert("Please enter your name.");
+            return;
+        }
+
+        if (
+            email &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
+        const previousData = { ...dashboardData };
+
+        dashboardData.studentName = name;
+        dashboardData.studentEmail = email;
+        dashboardData.examTarget = exam;
+        dashboardData.personalGoal = goal;
+
+        const uploadedImage =
+            profileModalInput?.dataset.image;
+
+        if (uploadedImage) {
+            dashboardData.profileImage = uploadedImage;
+        }
+
+        if (!saveData()) {
+            dashboardData = previousData;
+            return;
+        }
+
+        if (profileModalInput) {
+            delete profileModalInput.dataset.image;
+            profileModalInput.value = "";
+        }
+
+        renderProfile();
+        updateDateTime();
+
+        closeProfileModal();
+
+        alert("Profile updated successfully.");
+    });
+}
+
+if (profileModal) {
+
+    profileModal.querySelectorAll(".close-modal").forEach(button => {
+        button.addEventListener("click", closeProfileModal);
+    });
+
+    profileModal.addEventListener("click", event => {
+        if (event.target === profileModal) {
+            closeProfileModal();
+        }
+    });
+}
+
+
+/* =========================================================
+   H. HELP & SUPPORT
+========================================================= */
+
+const helpModal = $("helpModal");
+
+function openHelpModal() {
+
+    if (!helpModal) return;
+
+    helpModal.classList.add("show");
+
+    dropdown?.classList.remove("show");
+}
+
+function closeHelpModal() {
+    helpModal?.classList.remove("show");
+}
+
+// Open Help modal
+document.querySelectorAll(
+    '[data-open-modal="help"], #openHelpBtn, .open-help-btn'
+).forEach(button => {
+    button.addEventListener("click", openHelpModal);
+});
+
+document.querySelectorAll("a, button").forEach(element => {
+
+    const label = element.textContent.trim().toLowerCase();
+
+    if (
+        label === "help" ||
+        label === "help & support" ||
+        label === "support"
+    ) {
+        element.addEventListener("click", event => {
+
+            if (
+                element.tagName === "A" &&
+                element.getAttribute("href") &&
+                element.getAttribute("href") !== "#"
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            openHelpModal();
+        });
+    }
+});
+
+if (helpModal) {
+
+    helpModal.querySelectorAll(".close-modal").forEach(button => {
+        button.addEventListener("click", closeHelpModal);
+    });
+
+    helpModal.addEventListener("click", event => {
+        if (event.target === helpModal) {
+            closeHelpModal();
+        }
+    });
+}
+
+
+/* =========================================================
+   I. FAQ ACCORDION
+========================================================= */
+
+document.querySelectorAll(".help-faq").forEach(faq => {
+
+    const topics = faq.querySelectorAll(".help-topic");
+
+    topics.forEach(topic => {
+
+        topic.style.cursor = "pointer";
+
+        topic.addEventListener("click", () => {
+
+            const answer = topic.nextElementSibling;
+
+            if (!answer) return;
+
+            const isOpen =
+                answer.classList.contains("faq-open");
+
+            // Close other answers
+            faq.querySelectorAll(".faq-answer").forEach(item => {
+                item.classList.remove("faq-open");
+                item.style.display = "none";
+            });
+
+            if (!isOpen) {
+                answer.classList.add("faq-open");
+                answer.style.display = "block";
+            }
+        });
+    });
+});
+
+
+/* =========================================================
+   J. AI ASSISTANT PREVIEW
+========================================================= */
+
+const aiAssistantModal = $("aiAssistantModal");
+
+function openAiAssistant() {
+
+    if (!aiAssistantModal) return;
+
+    aiAssistantModal.classList.add("show");
+
+    closeHelpModal();
+}
+
+function closeAiAssistant() {
+    aiAssistantModal?.classList.remove("show");
+}
+
+if ($("openAiAssistantBtn")) {
+    $("openAiAssistantBtn").addEventListener(
+        "click",
+        openAiAssistant
+    );
+}
+
+if (aiAssistantModal) {
+
+    aiAssistantModal.querySelectorAll(".close-modal").forEach(button => {
+        button.addEventListener("click", closeAiAssistant);
+    });
+
+    aiAssistantModal.addEventListener("click", event => {
+        if (event.target === aiAssistantModal) {
+            closeAiAssistant();
+        }
+    });
+}
+
+
+/* =========================================================
+   K. ABOUT MODAL
+========================================================= */
+
+const aboutModal = $("aboutModal");
+
+function openAboutModal() {
+
+    if (!aboutModal) return;
+
+    aboutModal.classList.add("show");
+
+    dropdown?.classList.remove("show");
+}
+
+function closeAboutModal() {
+    aboutModal?.classList.remove("show");
+}
+
+// Open About modal
+document.querySelectorAll(
+    '[data-open-modal="about"], #openAboutBtn, .open-about-btn'
+).forEach(button => {
+    button.addEventListener("click", openAboutModal);
+});
+
+document.querySelectorAll("a, button").forEach(element => {
+
+    const label = element.textContent.trim().toLowerCase();
+
+    if (label === "about" || label === "about us") {
+
+        element.addEventListener("click", event => {
+
+            if (
+                element.tagName === "A" &&
+                element.getAttribute("href") &&
+                element.getAttribute("href") !== "#"
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            openAboutModal();
+        });
+    }
+});
+
+if (aboutModal) {
+
+    aboutModal.querySelectorAll(".close-modal").forEach(button => {
+        button.addEventListener("click", closeAboutModal);
+    });
+
+    aboutModal.addEventListener("click", event => {
+        if (event.target === aboutModal) {
+            closeAboutModal();
+        }
+    });
+}
+
+
+/* =========================================================
+   L. DATA EXPORT
+========================================================= */
+
+const exportDataBtn = $("exportDataBtn");
+
+if (exportDataBtn) {
+
+    exportDataBtn.addEventListener("click", () => {
+
+        const exportObject = {
+            application: "LokSewa Tayari",
+            version: "1.0",
+            exportedAt: new Date().toISOString(),
+
+            dashboardData,
+            settings: appSettings,
+            timerState
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(exportObject, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            `loksewa-tayari-backup-${formatLocalDate(new Date())}.json`;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    });
+}
+
+
+/* =========================================================
+   M. DATA IMPORT
+========================================================= */
+
+const importDataBtn = $("importDataBtn");
+const importDataInput = $("importDataInput");
+
+if (importDataBtn && importDataInput) {
+
+    importDataBtn.addEventListener("click", () => {
+        importDataInput.click();
+    });
+
+    importDataInput.addEventListener("change", event => {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+
+            try {
+
+                const imported = JSON.parse(reader.result);
+
+                if (
+                    !imported ||
+                    typeof imported !== "object" ||
+                    !imported.dashboardData
+                ) {
+                    throw new Error("Invalid backup file.");
+                }
+
+                const incoming = imported.dashboardData;
+
+                if (
+                    !Array.isArray(incoming.nrb) ||
+                    !Array.isArray(incoming.nayab) ||
+                    !Array.isArray(incoming.activities) ||
+                    !Array.isArray(incoming.studySessions)
+                ) {
+                    throw new Error("Backup data is incomplete.");
+                }
+
+                if (
+                    incoming.nrb.length !== NRB_CHAPTERS.length ||
+                    incoming.nayab.length !== NAYAB_CHAPTERS.length
+                ) {
+                    throw new Error("Backup syllabus version does not match.");
+                }
+
+                const confirmed = confirm(
+                    "Importing this backup will replace your current dashboard records. Continue?"
+                );
+
+                if (!confirmed) return;
+
+                const previousData = dashboardData;
+                const previousSettings = appSettings;
+
+                dashboardData = incoming;
+
+                appSettings = {
+                    ...DEFAULT_SETTINGS,
+                    ...(imported.settings || {})
+                };
+
+                if (!saveData() || !saveSettingsData()) {
+
+                    dashboardData = previousData;
+                    appSettings = previousSettings;
+
+                    alert("Import failed. Existing data has been restored.");
+                    return;
+                }
+
+                alert("Backup imported successfully. The dashboard will reload.");
+
+                location.reload();
+
+            } catch (error) {
+
+                console.error("Import error:", error);
+
+                alert(
+                    "Unable to import this file. Please select a valid LokSewa Tayari backup."
+                );
+            }
+        };
+
+        reader.onerror = () => {
+            alert("Unable to read the selected backup file.");
+        };
+
+        reader.readAsText(file);
+
+        importDataInput.value = "";
+    });
+}
+
+
+/* =========================================================
+   N. DAILY GOAL DISPLAY
+========================================================= */
+
+function getDailyGoal() {
+    return Number(appSettings.dailyGoal) || 8;
+}
+
+
+/* =========================================================
+   O. GLOBAL MODAL CLOSE
+========================================================= */
+
+document.addEventListener("keydown", event => {
+
+    if (event.key !== "Escape") return;
+
+    [
+        settingsModal,
+        profileModal,
+        helpModal,
+        aboutModal,
+        aiAssistantModal
+    ].forEach(modal => {
+        modal?.classList.remove("show");
+    });
+});
+
+
+/* =========================================================
+   P. INITIALIZE NEW FEATURES
+========================================================= */
+
+function initializeAppFeatures() {
+
+    appSettings = loadSettings();
+
+    applySettings();
+
+    syncSettingsForm();
+
+    console.log("LokSewa Tayari app features initialized.");
+}
+
+initializeAppFeatures();
+
+
+/* =========================================================
+   END OF SETTINGS / PROFILE / HELP / ABOUT INTEGRATION
+========================================================= */
+
+
+/* =========================================================
+   END OF LOKSEWA TAYARI DASHBOARD SCRIPT
+   Version 4.2
+========================================================= */
